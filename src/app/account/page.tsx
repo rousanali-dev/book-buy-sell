@@ -8,10 +8,12 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useApp } from "@/components/AppProvider";
 import { formatUsd } from "@/lib/pricing";
+import { INNER_COPY } from "@/lib/i18n-inner";
 
 export default function AccountPage() {
   const router = useRouter();
   const {
+    locale,
     parent,
     signOutParent,
     updateParentPin,
@@ -22,6 +24,7 @@ export default function AccountPage() {
     showToast,
   } = useApp();
 
+  const ti = INNER_COPY[locale].account;
   const [pinInput, setPinInput] = useState(parent?.parentPin ?? "2468");
   const [nickname, setNickname] = useState(parent?.childNickname ?? "Little Reader");
 
@@ -43,7 +46,7 @@ export default function AccountPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
-              Parent Dashboard
+              {ti.title}
             </h1>
             <p className="mt-1 text-sm font-semibold text-[#2B2A6B]/75">
               {parent ? `Signed in as ${parent.email}` : "Guest preview session — sign in to save permanently"}
@@ -59,7 +62,7 @@ export default function AccountPage() {
               className="clay-button-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Launch Child Mode
+              {ti.launchChild}
             </button>
             {parent ? (
               <button
@@ -68,7 +71,7 @@ export default function AccountPage() {
                 className="clay-button-cream inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-extrabold"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
-                Sign Out
+                {ti.signOut}
               </button>
             ) : (
               <Link
@@ -76,7 +79,7 @@ export default function AccountPage() {
                 className="clay-button-indigo inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-extrabold"
               >
                 <Lock className="h-4 w-4" aria-hidden="true" />
-                Sign In
+                {ti.signIn}
               </Link>
             )}
           </div>
@@ -87,7 +90,7 @@ export default function AccountPage() {
           <form onSubmit={handleSaveSettings} className="clay-card rounded-[2rem] p-7 lg:col-span-5">
             <h2 className="font-display flex items-center gap-2 text-2xl font-extrabold">
               <KeyRound className="h-5 w-5 text-[#FF7A6B]" aria-hidden="true" />
-              Child Mode Controls
+              {ti.childControls}
             </h2>
             <p className="mt-2 text-xs font-bold leading-relaxed text-[#2B2A6B]/70">
               Children see only the {unlockedProductIds.length} unlocked items inside My Library.
@@ -115,7 +118,7 @@ export default function AccountPage() {
                 />
               </div>
               <button type="submit" className="clay-button-indigo w-full rounded-full py-2.5 text-sm font-extrabold">
-                Save Child Mode Settings
+                {ti.saveSettings}
               </button>
             </div>
 
@@ -132,7 +135,7 @@ export default function AccountPage() {
 
           {/* Order History & Invoices */}
           <div className="clay-card rounded-[2rem] p-7 lg:col-span-7">
-            <h2 className="font-display text-2xl font-extrabold">Orders &amp; Invoices</h2>
+            <h2 className="font-display text-2xl font-extrabold">{ti.ordersTitle}</h2>
             <div className="mt-5 space-y-3">
               {orders.map((order) => (
                 <div
@@ -154,7 +157,7 @@ export default function AccountPage() {
                       className="clay-button-cream inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold"
                     >
                       <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                      Invoice
+                      {ti.invoice}
                     </Link>
                   </div>
                 </div>

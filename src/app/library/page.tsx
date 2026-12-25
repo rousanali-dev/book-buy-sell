@@ -18,9 +18,11 @@ import { useApp } from "@/components/AppProvider";
 import { MoonleafCrest } from "@/components/MoonleafCrest";
 import { getBookById, getCourseById } from "@/lib/catalog";
 import { playPageTurn, playSoftChime } from "@/lib/audio";
+import { INNER_COPY } from "@/lib/i18n-inner";
 
 export default function LibraryPage() {
   const {
+    locale,
     products,
     unlockedProductIds,
     completedLessons,
@@ -31,6 +33,8 @@ export default function LibraryPage() {
     soundEnabled,
     enterChildMode,
   } = useApp();
+
+  const ti = INNER_COPY[locale].library;
 
   const unlocked = useMemo(
     () => products.filter((p) => unlockedProductIds.includes(p.id)),
@@ -84,9 +88,9 @@ export default function LibraryPage() {
       <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
           <div>
-            <h1 className="font-display text-3xl font-extrabold sm:text-4xl">My Library</h1>
+            <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{ti.title}</h1>
             <p className="mt-1 text-sm font-semibold text-[#2B2A6B]/75">
-              Read unlocked books, watch lessons, take gentle quizzes, and print certificates.
+              {ti.subtitle}
             </p>
           </div>
           <Link
@@ -95,7 +99,7 @@ export default function LibraryPage() {
             className="clay-button-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Switch to Child Mode
+            {ti.switchChild}
           </Link>
         </div>
 
@@ -242,7 +246,7 @@ export default function LibraryPage() {
                       }`}
                     >
                       <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      {isDone ? "Completed!" : "Mark Lesson Complete"}
+                      {isDone ? ti.completed : ti.markComplete}
                     </button>
                   </div>
                 </div>
@@ -250,7 +254,7 @@ export default function LibraryPage() {
                 {/* Module Progress List */}
                 <div className="border-t border-[#2B2A6B]/10 p-6 lg:col-span-5 lg:border-l lg:border-t-0">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display text-xl font-extrabold">Course Progress</h3>
+                    <h3 className="font-display text-xl font-extrabold">{ti.courseProgress}</h3>
                     <span className="text-xs font-extrabold text-[#FF7A6B]">{pct}%</span>
                   </div>
                   <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#F4EBDD]">
@@ -296,7 +300,7 @@ export default function LibraryPage() {
                     className="clay-button-indigo mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-xs font-extrabold"
                   >
                     <Award className="h-4 w-4 text-[#FFC857]" aria-hidden="true" />
-                    Preview Certificate
+                    {ti.previewCert}
                   </button>
                 </div>
               </div>
@@ -340,7 +344,7 @@ export default function LibraryPage() {
                     onClick={handleGradeQuiz}
                     className="clay-button-gold rounded-full px-6 py-2.5 text-sm font-extrabold"
                   >
-                    Check Answers
+                    {ti.checkAnswers}
                   </button>
                   {quizScores[activeCourse.id] !== undefined && (
                     <span className="font-display text-lg font-extrabold text-[#166534]">
@@ -363,7 +367,7 @@ export default function LibraryPage() {
                 className="clay-button-gold inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-extrabold"
               >
                 <Printer className="h-4 w-4" aria-hidden="true" />
-                Print Certificate
+                {ti.printCert}
               </button>
             </div>
             <div className="mx-auto max-w-3xl rounded-[2.2rem] border-8 border-[#FFC857] bg-[#FFFDF8] p-10 text-center shadow-lg">
@@ -389,7 +393,7 @@ export default function LibraryPage() {
 
         {/* Badges Shelf */}
         <section className="mt-10 print:hidden">
-          <h2 className="font-display text-2xl font-extrabold">Earned Badges</h2>
+          <h2 className="font-display text-2xl font-extrabold">{ti.earnedBadges}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {earnedBadges.map((b) => (
               <div key={b.name} className="clay-card flex items-center gap-3 rounded-3xl p-4">

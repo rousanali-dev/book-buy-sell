@@ -6,6 +6,7 @@ import { BookOpen, Lock, PlayCircle, Sparkles, X } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { MoonleafCrest } from "@/components/MoonleafCrest";
 import { getBookById, getCourseById } from "@/lib/catalog";
+import { INNER_COPY } from "@/lib/i18n-inner";
 
 /**
  * Enclosed Child Mode:
@@ -15,7 +16,8 @@ import { getBookById, getCourseById } from "@/lib/catalog";
  */
 export default function ChildModePage() {
   const router = useRouter();
-  const { products, unlockedProductIds, exitChildMode, parent } = useApp();
+  const { locale, products, unlockedProductIds, exitChildMode, parent } = useApp();
+  const ti = INNER_COPY[locale].child;
 
   const unlocked = useMemo(
     () => products.filter((p) => unlockedProductIds.includes(p.id)),
@@ -50,11 +52,11 @@ export default function ChildModePage() {
             <MoonleafCrest className="h-10 w-10" />
             <div>
               <p className="font-display text-2xl font-extrabold leading-none">
-                {parent?.childNickname ?? "Little Reader"}&apos;s Nook
+                {parent?.childNickname ?? "Little Reader"}{ti.nookSuffix}
               </p>
               <p className="mt-1 flex items-center gap-1 text-xs font-bold text-[#2B2A6B]/65">
                 <Sparkles className="h-3.5 w-3.5 text-[#FF7A6B]" aria-hidden="true" />
-                Calm Child Mode
+                {ti.calmLabel}
               </p>
             </div>
           </div>
@@ -69,14 +71,14 @@ export default function ChildModePage() {
             className="clay-button-indigo inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold"
           >
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            Parent Exit
+            {ti.parentExit}
           </button>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-5 py-12">
         <h1 className="font-display text-center text-3xl font-extrabold sm:text-4xl">
-          Pick a story or adventure
+          {ti.pickHeading}
         </h1>
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -98,7 +100,7 @@ export default function ChildModePage() {
                 ) : (
                   <PlayCircle className="h-3.5 w-3.5 text-[#2B2A6B]" aria-hidden="true" />
                 )}
-                {item.type === "book" ? "Read Story" : "Watch Lesson"}
+                {item.type === "book" ? ti.readStory : ti.watchLesson}
               </p>
               <h2 className="font-display mt-2 text-2xl font-extrabold">{item.title}</h2>
             </button>
@@ -171,9 +173,9 @@ export default function ChildModePage() {
             </button>
 
             <Lock className="mx-auto h-7 w-7 text-[#2B2A6B]" aria-hidden="true" />
-            <h2 className="font-display mt-2 text-2xl font-extrabold">Enter Parent PIN</h2>
+            <h2 className="font-display mt-2 text-2xl font-extrabold">{ti.enterPin}</h2>
             <p className="mt-1 text-xs font-bold text-[#2B2A6B]/65">
-              4 digits to leave Child Mode
+              {ti.pinSub}
             </p>
 
             <div className="mt-4 flex justify-center gap-2.5">
@@ -188,7 +190,7 @@ export default function ChildModePage() {
             </div>
             {pinError && (
               <p className="mt-2 text-xs font-extrabold text-[#B91C1C]">
-                Incorrect PIN. Try again.
+                {ti.wrongPin}
               </p>
             )}
 

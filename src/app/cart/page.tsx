@@ -224,7 +224,80 @@ export default function CartPage() {
         return;
       }
 
-      showToast("Razorpay order created! Configure checkout.js handler to capture live card.");
+      // Live Razorpay Checkout SDK handler
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("Could not load Razorpay Checkout."));
+        document.body.appendChild(script);
+      });
+
+      const RazorpayCtor = (
+        window as unknown as {
+          Razorpay?: new (opts: Record<string, unknown>) => { open: () => void };
+        }
+      ).Razorpay;
+
+      if (!RazorpayCtor) {
+        throw new Error("Razorpay Checkout unavailable.");
+      }
+
+      const rzp = new RazorpayCtor({
+        key: orderData.keyId,
+        amount: orderData.amountCents,
+        currency: orderData.currency ?? "USD",
+        name: "Moonleaf Press",
+        description: "Books & Courses for Children",
+        order_id: orderData.orderId,
+        prefill: { name: parentName.trim(), email: parentEmail.trim() },
+        theme: { color: "#2B2A6B" },
+        handler: async (resp: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          const verifyRes = await fetch("/api/checkout/razorpay/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(resp),
+          });
+          const verifyData = await verifyRes.json();
+          if (!verifyData.verified) {
+            showToast("Payment signature verification failed.");
+            return;
+          }
+          const newOrderId = `ord-${Date.now()}`;
+          recordOrder({
+            id: newOrderId,
+            invoiceNumber: `ML-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+            createdAt: new Date().toISOString(),
+            parentName: parentName.trim(),
+            parentEmail: parentEmail.trim(),
+            items: lines.map((l) => ({
+              productId: l.id,
+              type: l.type,
+              title: l.product.title,
+              unitPriceUsd: l.unitPriceUsd,
+              quantity: l.quantity,
+            })),
+            subtotalUsd: orderData.totals.subtotalUsd,
+            discountUsd: orderData.totals.discountUsd,
+            taxUsd: orderData.totals.taxUsd,
+            totalUsd: orderData.totals.totalUsd,
+            couponCode: appliedCoupon || undefined,
+            razorpayOrderId: resp.razorpay_order_id,
+            razorpayPaymentId: resp.razorpay_payment_id,
+            paymentProvider: "razorpay",
+            status: "paid",
+            mode: "razorpay_live",
+          });
+          clearCart();
+          showToast("Payment verified! Unlocked in My Library.");
+          router.push(`/invoices/${newOrderId}`);
+        },
+      });
+      rzp.open();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Checkout failed");
     } finally {

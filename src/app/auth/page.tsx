@@ -8,10 +8,12 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useApp } from "@/components/AppProvider";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { INNER_COPY } from "@/lib/i18n-inner";
 
 export default function AuthPage() {
   const router = useRouter();
-  const { signInParent, showToast } = useApp();
+  const { locale, signInParent, showToast } = useApp();
+  const ti = INNER_COPY[locale].auth;
   const supabaseReady = isSupabaseConfigured();
 
   const [mode, setMode] = useState<"signin" | "signup">("signup");
@@ -78,10 +80,10 @@ export default function AuthPage() {
             <Lock className="h-5 w-5" aria-hidden="true" />
           </div>
           <h1 className="font-display mt-4 text-3xl font-extrabold">
-            {mode === "signup" ? "Create Parent Account" : "Parent Sign In"}
+            {mode === "signup" ? ti.createTitle : ti.signInTitle}
           </h1>
           <p className="mt-1 text-sm font-semibold text-[#2B2A6B]/72">
-            Only parents &amp; guardians hold accounts. There is no public admin sign-up.
+            {ti.subtitle}
           </p>
 
           <div className="mt-5 inline-flex rounded-full bg-[#F4EBDD] p-1">
@@ -92,7 +94,7 @@ export default function AuthPage() {
                 mode === "signup" ? "bg-[#2B2A6B] text-[#FFF9EF]" : "text-[#2B2A6B]"
               }`}
             >
-              Sign Up
+              {ti.signUp}
             </button>
             <button
               type="button"
@@ -101,7 +103,7 @@ export default function AuthPage() {
                 mode === "signin" ? "bg-[#2B2A6B] text-[#FFF9EF]" : "text-[#2B2A6B]"
               }`}
             >
-              Sign In
+              {ti.signIn}
             </button>
           </div>
 
@@ -138,7 +140,7 @@ export default function AuthPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block text-[11px] font-extrabold text-[#2B2A6B]/70">
-                      Child Nickname (for badges)
+                      {ti.childNickname}
                     </label>
                     <input
                       value={childNickname}
@@ -148,7 +150,7 @@ export default function AuthPage() {
                   </div>
                   <div>
                     <label className="mb-1 block text-[11px] font-extrabold text-[#2B2A6B]/70">
-                      4-Digit Exit PIN
+                      {ti.exitPin}
                     </label>
                     <input
                       maxLength={4}
@@ -189,8 +191,8 @@ export default function AuthPage() {
               {submitting
                 ? "Please wait..."
                 : mode === "signup"
-                  ? "Create Verified Parent Account"
-                  : "Sign In as Parent"}
+                  ? ti.submitCreate
+                  : ti.submitSignIn}
             </button>
           </form>
 

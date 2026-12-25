@@ -21,6 +21,8 @@ import { getBookById, getCourseById } from "@/lib/catalog";
 import { formatUsd } from "@/lib/pricing";
 import { playPageTurn, playSoftChime } from "@/lib/audio";
 import { WebGLBoundary } from "@/components/scene/WebGLBoundary";
+import { INNER_COPY } from "@/lib/i18n-inner";
+import { getProductText } from "@/lib/i18n-content";
 
 const InteractiveBookShelf3D = dynamic(
   () => import("@/components/scene/InteractiveBook3D").then((m) => m.InteractiveBookShelf3D),
@@ -29,6 +31,7 @@ const InteractiveBookShelf3D = dynamic(
 
 export function ProductDetailClient({ id }: { id: string }) {
   const {
+    locale,
     products,
     use3D,
     webglReady,
@@ -42,6 +45,7 @@ export function ProductDetailClient({ id }: { id: string }) {
     unlockedProductIds,
   } = useApp();
 
+  const ti = INNER_COPY[locale].product;
   const product = products.find((p) => p.id === id);
   const bookData = getBookById(id);
   const courseData = getCourseById(id);
@@ -108,7 +112,7 @@ export function ProductDetailClient({ id }: { id: string }) {
           className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#2B2A6B]/75 hover:text-[#FF7A6B]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Shop
+          {ti.backToShop}
         </Link>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-12">
@@ -169,7 +173,7 @@ export function ProductDetailClient({ id }: { id: string }) {
                       }}
                       className="rounded-full bg-[#2B2A6B] px-4 py-1.5 text-xs font-extrabold text-[#FFF9EF]"
                     >
-                      {bookOpen ? "Close Cover" : "Open 3D Book"}
+                      {bookOpen ? ti.closeCover : ti.open3D}
                     </button>
                     <div className="flex items-center gap-2">
                       <button
@@ -251,7 +255,7 @@ export function ProductDetailClient({ id }: { id: string }) {
                 {product.ageGroup} · {product.language}
               </p>
               <h1 className="font-display mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">
-                {product.title}
+                {getProductText(locale, product.id, product).title}
               </h1>
               <p className="mt-1 text-sm font-bold text-[#2B2A6B]/65">
                 by {product.authorOrInstructor}
@@ -266,7 +270,7 @@ export function ProductDetailClient({ id }: { id: string }) {
               </div>
 
               <p className="mt-4 text-base font-semibold leading-relaxed text-[#2B2A6B]/84">
-                {product.summary}
+                {getProductText(locale, product.id, product).summary}
               </p>
 
               <div className="mt-6 flex items-baseline gap-2 border-t border-[#2B2A6B]/10 pt-5">
@@ -289,7 +293,7 @@ export function ProductDetailClient({ id }: { id: string }) {
                     href="/library"
                     className="clay-button-gold flex-1 rounded-full px-6 py-3 text-center text-sm font-extrabold"
                   >
-                    Open in My Library
+                    {ti.openLibrary}
                   </Link>
                 ) : (
                   <button
@@ -298,7 +302,7 @@ export function ProductDetailClient({ id }: { id: string }) {
                     className="clay-button-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold"
                   >
                     <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                    Add to Parent Cart
+                    {ti.addToCart}
                   </button>
                 )}
                 <button
@@ -321,7 +325,7 @@ export function ProductDetailClient({ id }: { id: string }) {
 
               {courseData && (
                 <div className="mt-6 border-t border-[#2B2A6B]/10 pt-5">
-                  <h2 className="font-display text-lg font-extrabold">Included Lessons</h2>
+                  <h2 className="font-display text-lg font-extrabold">{ti.includedLessons}</h2>
                   <ul className="mt-3 space-y-2 text-sm font-bold text-[#2B2A6B]/85">
                     {courseData.lessonItems.map((lesson, idx) => (
                       <li key={lesson.id} className="flex items-center justify-between gap-2 rounded-xl bg-[#FFFDF8] px-3 py-2">
@@ -348,7 +352,7 @@ export function ProductDetailClient({ id }: { id: string }) {
         {/* Parent Reviews + Moderated Submission */}
         <section className="mt-16 grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h2 className="font-display text-3xl font-extrabold">Parent Reviews</h2>
+            <h2 className="font-display text-3xl font-extrabold">{ti.parentReviews}</h2>
             <div className="mt-5 space-y-4">
               {approvedReviews.length === 0 ? (
                 <p className="clay-card rounded-3xl p-6 text-sm font-semibold text-[#2B2A6B]/75">
@@ -383,7 +387,7 @@ export function ProductDetailClient({ id }: { id: string }) {
 
           <div className="lg:col-span-5">
             <form onSubmit={handleReviewSubmit} className="clay-card rounded-[2rem] p-6">
-              <h3 className="font-display text-2xl font-extrabold">Write a Parent Review</h3>
+              <h3 className="font-display text-2xl font-extrabold">{ti.writeReview}</h3>
               <p className="mt-1 text-xs font-semibold text-[#2B2A6B]/65">
                 All reviews go to our Owner Admin approval queue before appearing publicly.
               </p>
@@ -432,7 +436,7 @@ export function ProductDetailClient({ id }: { id: string }) {
                   type="submit"
                   className="clay-button-indigo w-full rounded-full py-2.5 text-sm font-extrabold"
                 >
-                  Submit for Approval
+                  {ti.submitApproval}
                 </button>
               </div>
             </form>
