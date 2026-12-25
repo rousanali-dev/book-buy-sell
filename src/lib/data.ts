@@ -77,7 +77,7 @@ export const BOOKS: BookItem[] = [
     author: "Meera Kulkarni",
     ageGroup: "4–6",
     subject: "Bedtime & Kindness",
-    language: "English & Hindi",
+    language: "English & French",
     priceUsd: 9,
     originalPriceUsd: 12,
     rating: 4.9,
@@ -173,11 +173,11 @@ export const BOOKS: BookItem[] = [
   },
   {
     id: "clockwork-atlas",
-    title: "Clockwork Atlas of India",
+    title: "Clockwork Atlas of the World",
     author: "Devika Rao",
     ageGroup: "10–12",
     subject: "History & Maps",
-    language: "English & Hindi",
+    language: "English & French",
     priceUsd: 14,
     originalPriceUsd: 18,
     rating: 4.9,
@@ -187,16 +187,16 @@ export const BOOKS: BookItem[] = [
     accentColor: "#6EC6FF",
     pages: 64,
     summary:
-      "Wind the brass compass to travel through Jaipur’s star observatories, coastal spice ports, and mountain monasteries filled with clever puzzles.",
+      "Wind the brass compass to travel from Greenwich’s star observatory to Paris rooftop balloons and Atlantic harbor maps filled with clever puzzles.",
     spreads: [
       {
         leftTag: "Longitude 75°E",
         leftTitle: "Shadows Tell Time",
         leftBody:
-          "Before wristwatches, giant stone sundials tracked the exact minute across Rajasthan’s bright morning sky using nothing but sunlight and geometry.",
+          "Before wristwatches, brass sundials and London’s meridian line tracked exact time across bright morning skies using nothing but sunlight and geometry.",
         rightTitle: "The Brass Compass",
         rightBody:
-          "Turn the dial three clicks east to uncover hidden trade winds that carried cardamom, muslin, and clever folk tales across the Arabian Sea.",
+          "Turn the dial three clicks west to uncover Atlantic winds that carried letters, spices, and clever sailing tales between France, Britain, and America.",
         rightNumber: "14 — 15",
       },
       {
@@ -326,7 +326,7 @@ export const COURSES: CourseItem[] = [
     rating: 4.9,
     accent: "sky",
     summary:
-      "Explore constellations above India, build a cereal-box spectrometer, and answer Ollie's gentle planet quizzes after each episode.",
+      "Explore constellations across US, UK, and French night skies, build a cereal-box spectrometer, and answer Ollie's gentle planet quizzes after each episode.",
     modules: [
       "Why the Moon Changes Faces",
       "Paper Rockets & Gentle Gravity",
@@ -350,7 +350,7 @@ export const COURSES: CourseItem[] = [
       "Discover fractions, angles, symmetry, and spatial reasoning purely by folding paper cranes, modular stars, and clever puzzle boxes.",
     modules: [
       "Hidden Angles Inside a Single Square",
-      "Symmetry, Tessellations & Rangoli Grids",
+      "Symmetry, Tessellations & Rose Window Grids",
       "Fractions You Can Hold in Your Hands",
       "Modular Polyhedra Capstone Quest",
     ],
@@ -360,9 +360,9 @@ export const COURSES: CourseItem[] = [
 export const REVIEWS: ReviewItem[] = [
   {
     id: "rev-1",
-    parentName: "Priya Sharma",
-    city: "Mumbai",
-    childAge: "Mom of Aanya (6)",
+    parentName: "Emily Carter",
+    city: "Austin, US",
+    childAge: "Mom of Maya (6)",
     quote:
       "It finally feels like opening a real picture book instead of handing over a noisy app. Child Mode with my PIN gives me total peace of mind.",
     item: "The Little Lantern Keeper",
@@ -370,22 +370,22 @@ export const REVIEWS: ReviewItem[] = [
   },
   {
     id: "rev-2",
-    parentName: "Siddharth Rao",
-    city: "Bengaluru",
-    childAge: "Dad of Kabir (9)",
+    parentName: "Oliver Bennett",
+    city: "Bristol, UK",
+    childAge: "Dad of Leo (9)",
     quote:
-      "Kabir finished Space Explorers Lab over two calm weekends and proudly hung his printed badge beside his desk. Zero ads, zero weird recommendations.",
+      "Leo finished Space Explorers Lab over two calm weekends and proudly hung his printed badge beside his desk. Zero ads, zero weird recommendations.",
     item: "Space Explorers Lab",
     rating: 5,
   },
   {
     id: "rev-3",
-    parentName: "Neha Chatterjee",
-    city: "Pune",
-    childAge: "Mom of Ira (11)",
+    parentName: "Camille Laurent",
+    city: "Lyon, France",
+    childAge: "Mom of Chloé (11)",
     quote:
-      "The Clockwork Atlas sparked a whole family dinner conversation about sundials and monsoon trade winds. Worth every single penny.",
-    item: "Clockwork Atlas of India",
+      "The Clockwork Atlas sparked a whole family dinner conversation about Greenwich time and Atlantic trade winds. Worth every single penny.",
+    item: "Clockwork Atlas of the World",
     rating: 5,
   },
 ];
@@ -407,13 +407,13 @@ export const FAQS: FaqItem[] = [
     id: "faq-3",
     question: "Are the books physical, digital, or both?",
     answer:
-      "Titles are available in hardcover print and interactive digital editions with smooth page turning inside your family library. Delivery across India and printable activity packs will be configured during checkout.",
+      "Titles are available in hardcover print and interactive digital editions with smooth page turning inside your family library. Tracked delivery across the US, UK, and France is configured during checkout.",
   },
   {
     id: "faq-4",
     question: "What languages are supported?",
     answer:
-      "Many picture books and early readers include both English and Hindi editions, with additional regional languages planned for future releases.",
+      "Many picture books and early readers include bilingual English and French editions (EN / FR) tailored for families in the US, UK, and France.",
   },
   {
     id: "faq-5",

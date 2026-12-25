@@ -1,6 +1,6 @@
 # Moonleaf — 3D Storybook Books & Courses (Ages 4–12)
 
-A premium, parent-safe, ad-free animated storybook platform built with **Next.js 16**, **Tailwind CSS v4**, **React Three Fiber**, **GSAP**, **Supabase**, and **Razorpay**.
+A premium, parent-safe, ad-free animated storybook platform for families in the **US, UK, and France**, built with **Next.js 16**, **Tailwind CSS v4**, **React Three Fiber**, **GSAP**, **Supabase**, and **Razorpay**.
 
 ## Quick Start
 

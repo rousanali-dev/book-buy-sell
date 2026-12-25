@@ -15,7 +15,7 @@ export default function RefundPolicyPage() {
           heading: "1. Print Books",
           body: [
             "Physical book orders can be cancelled before dispatch for a 100% refund back to the original Razorpay payment method.",
-            "If a print edition arrives damaged, we ship a free replacement within 5 business days across India.",
+            "If a print edition arrives damaged, we ship a free replacement within 5–7 business days across the US, UK, and France.",
           ],
         },
         {

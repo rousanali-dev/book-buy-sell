@@ -14,7 +14,7 @@ export default function TermsPage() {
         {
           heading: "1. Adult Purchases & Pricing",
           body: [
-            "All prices are listed in US Dollars ($). Printed books carry 0% estimated tax; digital courses include 8% estimated tax calculated transparently before checkout.",
+            "All prices are listed in US Dollars ($) for families across the US, UK, and France. Printed books carry 0% estimated tax here; digital courses include 8% estimated tax (VAT/sales tax may vary at final live checkout).",
             "Payments are processed exclusively by Razorpay with server-side signature verification and printable PDF invoices.",
           ],
         },

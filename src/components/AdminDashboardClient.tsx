@@ -107,7 +107,7 @@ export function AdminDashboardClient({
       authorOrInstructor: "Moonleaf Studio",
       ageGroup: newAge,
       subject: newType === "book" ? "Storybooks" : "Enrichment",
-      language: "English & Hindi",
+      language: "English & French",
       priceUsd: Math.max(1, Number(newPrice) || 12),
       rating: 5,
       reviewsCount: 0,

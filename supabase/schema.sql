@@ -108,7 +108,7 @@ create table public.reviews (
   product_id text not null references public.products (id) on delete cascade,
   user_id uuid references public.profiles (id) on delete set null,
   parent_name text not null,
-  city text not null default 'India',
+  city text not null default 'US / UK / France',
   rating integer not null check (rating between 1 and 5),
   comment text not null,
   approved boolean not null default false,

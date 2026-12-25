@@ -80,7 +80,7 @@ export const COURSE_DETAILS: CourseDetails[] = COURSES.map((course) => {
   if (course.id === "phonics-storytelling") {
     return {
       ...course,
-      language: "English & Hindi",
+      language: "English & French",
       coverImage: "/images/course-island-scene.jpg",
       lessonItems: [
         {
@@ -193,7 +193,7 @@ export const COURSE_DETAILS: CourseDetails[] = COURSES.map((course) => {
   }
   return {
     ...course,
-    language: "English & Hindi",
+    language: "English & French",
     coverImage: "/images/book-clockwork-atlas.jpg",
     lessonItems: [
       {
@@ -205,10 +205,10 @@ export const COURSE_DETAILS: CourseDetails[] = COURSES.map((course) => {
       },
       {
         id: "om-2",
-        title: "Symmetry, Tessellations & Rangoli Grids",
+        title: "Symmetry, Tessellations & Rose Window Grids",
         duration: "12 min",
-        summary: "Connect traditional Indian rangoli patterns with mirror symmetry and polygons.",
-        storyPrompt: "Fold a snowflake-style rangoli star with four equal lines of symmetry.",
+        summary: "Connect classic European rose windows and parquet tiles with mirror symmetry and polygons.",
+        storyPrompt: "Fold a paper rose-window star with four equal lines of symmetry.",
       },
       {
         id: "om-3",
@@ -284,8 +284,8 @@ export const INITIAL_REVIEWS: ProductReview[] = [
   {
     id: "pr-1",
     productId: "lantern-keeper",
-    parentName: "Priya Sharma",
-    city: "Mumbai",
+    parentName: "Emily Carter",
+    city: "Austin, US",
     rating: 5,
     comment: "Our calmest bedtime ritual all year. The clay lantern art feels truly magical.",
     date: "Dec 12, 2026",
@@ -294,8 +294,8 @@ export const INITIAL_REVIEWS: ProductReview[] = [
   {
     id: "pr-2",
     productId: "whispering-river",
-    parentName: "Anirudh Kulkarni",
-    city: "Bengaluru",
+    parentName: "Hannah Brooks",
+    city: "Boston, US",
     rating: 5,
     comment: "My 8-year-old folded three paper boats the very afternoon we finished reading.",
     date: "Dec 14, 2026",
@@ -304,28 +304,28 @@ export const INITIAL_REVIEWS: ProductReview[] = [
   {
     id: "pr-3",
     productId: "clockwork-atlas",
-    parentName: "Neha Chatterjee",
-    city: "Pune",
+    parentName: "Camille Laurent",
+    city: "Lyon, France",
     rating: 5,
-    comment: "Sparked a whole family conversation about Jaipur sundials and monsoon trade winds.",
+    comment: "Sparked a whole family dinner conversation about Greenwich meridians and Atlantic wind maps.",
     date: "Dec 18, 2026",
     approved: true,
   },
   {
     id: "pr-4",
     productId: "space-explorers",
-    parentName: "Siddharth Rao",
-    city: "Hyderabad",
+    parentName: "Oliver Bennett",
+    city: "Bristol, UK",
     rating: 5,
-    comment: "Kabir loved the calm pacing and proudly printed his Star Navigator certificate!",
+    comment: "Leo loved the calm pacing and proudly printed his Star Navigator certificate!",
     date: "Dec 20, 2026",
     approved: true,
   },
   {
     id: "pr-5",
     productId: "origami-rocket",
-    parentName: "Ritu Verma",
-    city: "New Delhi",
+    parentName: "Sophie Moreau",
+    city: "Paris, France",
     rating: 4,
     comment: "Awaiting moderation: Super sweet craft book, my twins read it together twice.",
     date: "Dec 24, 2026",
@@ -338,8 +338,8 @@ export const INITIAL_ORDERS: StoredOrder[] = [
     id: "ord-demo-101",
     invoiceNumber: "ML-2026-1001",
     createdAt: "2026-12-19T14:20:00Z",
-    parentName: "Priya Sharma",
-    parentEmail: "priya.sharma@example.com",
+    parentName: "Emily Carter",
+    parentEmail: "emily.carter@example.com",
     items: [
       {
         productId: "lantern-keeper",
@@ -370,13 +370,13 @@ export const INITIAL_ORDERS: StoredOrder[] = [
     id: "ord-demo-102",
     invoiceNumber: "ML-2026-1002",
     createdAt: "2026-12-22T09:10:00Z",
-    parentName: "Neha Chatterjee",
-    parentEmail: "neha.c@example.com",
+    parentName: "Camille Laurent",
+    parentEmail: "camille.laurent@example.com",
     items: [
       {
         productId: "clockwork-atlas",
         type: "book",
-        title: "Clockwork Atlas of India",
+        title: "Clockwork Atlas of the World",
         unitPriceUsd: 14,
         quantity: 1,
       },

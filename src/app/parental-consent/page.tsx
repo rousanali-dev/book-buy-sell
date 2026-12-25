@@ -14,7 +14,7 @@ export default function ParentalConsentPage() {
         {
           heading: "1. Why We Require Consent",
           body: [
-            "Designed for children ages 4 to 12 and aligned with India's Digital Personal Data Protection (DPDP) principles, Moonleaf keeps parents in full control before any learning profile is used.",
+            "Designed for children ages 4 to 12 and aligned with COPPA (US), the UK Children's Code / UK GDPR (UK), and GDPR-K / CNIL guidelines (France & EU), Moonleaf keeps parents in full control before any learning profile is used.",
           ],
         },
         {

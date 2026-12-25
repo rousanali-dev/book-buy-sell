@@ -87,7 +87,7 @@ export function ProductDetailClient({ id }: { id: string }) {
     submitReview({
       productId: product.id,
       parentName: parentName.trim(),
-      city: city.trim() || "India",
+      city: city.trim() || "US / UK / France",
       rating,
       comment: comment.trim(),
     });

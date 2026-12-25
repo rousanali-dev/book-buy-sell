@@ -45,7 +45,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#FFF9EF]/12 pt-6 text-xs font-semibold text-[#FFF9EF]/60">
-          <p>© 2026 Moonleaf Press. Built for families in India.</p>
+          <p>© 2026 Moonleaf Press. Made for families in the US, UK & France.</p>
           <p>Accessibility: Keyboard ready · Reduced motion · 2D fallback · Mute default</p>
         </div>
       </div>

@@ -716,7 +716,7 @@ export function StorybookHome() {
         <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Loved by thoughtful parents across India
+              Loved by thoughtful parents in the US, UK & France
             </h2>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-3">

@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           heading: "3. Data Storage, Export & Deletion",
           body: [
             "When Supabase is configured, data is protected with Postgres Row-Level Security (RLS) so each family can access only its own records.",
-            "Parents may request a complete export or permanent deletion of their family account and learning history at any time.",
+            "Aligned with COPPA (US), UK GDPR / Children's Code (UK), and GDPR (France/EU), parents may request a complete export or permanent deletion of their family account and learning history at any time.",
           ],
         },
       ]}
