@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Float, RoundedBox } from "@react-three/drei";
+import { Float, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { playOwlHoot, playSoftChime } from "@/lib/audio";
 
@@ -48,61 +48,66 @@ function createStarShape(outer = 0.24, inner = 0.1, points = 5): THREE.Shape {
 }
 
 function SkyDome({ scrollProgressRef }: { scrollProgressRef: React.MutableRefObject<number> }) {
-  const material = useMemo(() => {
-    return new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        uProgress: { value: 0 },
-        uTopA: { value: new THREE.Color("#2B2A6B") },
-        uMidA: { value: new THREE.Color("#6EC6FF") },
-        uBotA: { value: new THREE.Color("#D7EEFF") },
-        uTopB: { value: new THREE.Color("#326FAF") },
-        uMidB: { value: new THREE.Color("#79CCFF") },
-        uBotB: { value: new THREE.Color("#EAF6FF") },
-      },
-      vertexShader: `
-        varying vec3 vWorldPosition;
-        void main() {
-          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-          vWorldPosition = worldPosition.xyz;
-          gl_Position = projectionMatrix * viewMatrix * worldPosition;
-        }
-      `,
-      fragmentShader: `
-        uniform float uProgress;
-        uniform vec3 uTopA;
-        uniform vec3 uMidA;
-        uniform vec3 uBotA;
-        uniform vec3 uTopB;
-        uniform vec3 uMidB;
-        uniform vec3 uBotB;
-        varying vec3 vWorldPosition;
-        void main() {
-          float h = clamp((normalize(vWorldPosition).y + 0.25) / 1.15, 0.0, 1.0);
-          vec3 topC = mix(uTopA, uTopB, uProgress);
-          vec3 midC = mix(uMidA, uMidB, uProgress);
-          vec3 botC = mix(uBotA, uBotB, uProgress);
-          vec3 col = h < 0.45
-            ? mix(botC, midC, smoothstep(0.0, 0.45, h))
-            : mix(midC, topC, smoothstep(0.45, 1.0, h));
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `,
-    });
-  }, []);
+  const matRef = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(
+    () => ({
+      uProgress: { value: 0 },
+      uTopA: { value: new THREE.Color("#2B2A6B") },
+      uMidA: { value: new THREE.Color("#6EC6FF") },
+      uBotA: { value: new THREE.Color("#D7EEFF") },
+      uTopB: { value: new THREE.Color("#326FAF") },
+      uMidB: { value: new THREE.Color("#79CCFF") },
+      uBotB: { value: new THREE.Color("#EAF6FF") },
+    }),
+    [],
+  );
 
   useFrame(() => {
-    material.uniforms.uProgress.value = THREE.MathUtils.lerp(
-      material.uniforms.uProgress.value,
+    if (!matRef.current) return;
+    matRef.current.uniforms.uProgress.value = THREE.MathUtils.lerp(
+      matRef.current.uniforms.uProgress.value,
       scrollProgressRef.current,
       0.06,
     );
   });
 
   return (
-    <mesh material={material} scale={[80, 80, 80]}>
+    <mesh scale={[80, 80, 80]}>
       <sphereGeometry args={[1, 32, 24]} />
+      <shaderMaterial
+        ref={matRef}
+        side={THREE.BackSide}
+        depthWrite={false}
+        uniforms={uniforms}
+        vertexShader={`
+          varying vec3 vWorldPosition;
+          void main() {
+            vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+            vWorldPosition = worldPosition.xyz;
+            gl_Position = projectionMatrix * viewMatrix * worldPosition;
+          }
+        `}
+        fragmentShader={`
+          uniform float uProgress;
+          uniform vec3 uTopA;
+          uniform vec3 uMidA;
+          uniform vec3 uBotA;
+          uniform vec3 uTopB;
+          uniform vec3 uMidB;
+          uniform vec3 uBotB;
+          varying vec3 vWorldPosition;
+          void main() {
+            float h = clamp((normalize(vWorldPosition).y + 0.25) / 1.15, 0.0, 1.0);
+            vec3 topC = mix(uTopA, uTopB, uProgress);
+            vec3 midC = mix(uMidA, uMidB, uProgress);
+            vec3 botC = mix(uBotA, uBotB, uProgress);
+            vec3 col = h < 0.45
+              ? mix(botC, midC, smoothstep(0.0, 0.45, h))
+              : mix(midC, topC, smoothstep(0.45, 1.0, h));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `}
+      />
     </mesh>
   );
 }
@@ -707,9 +712,9 @@ function BookIsland({
             <boxGeometry args={[1.65, 0.22, 2.38]} />
             <meshStandardMaterial color={PALETTE.indigo} roughness={0.82} />
           </mesh>
-          {/* Decorative coral roof shingle ridge */}
+          {/* Decorative coral roof shingle ridge sitting cleanly atop the peak */}
           {[-0.78, -0.26, 0.26, 0.78].map((z, i) => (
-            <RoundedBox key={i} args={[0.42, 0.24, 0.36]} radius={0.07} position={[0, 0.56, z]} castShadow>
+            <RoundedBox key={i} args={[0.42, 0.24, 0.36]} radius={0.07} position={[0, 0.66, z]} castShadow>
               <meshStandardMaterial
                 color={i % 2 === 0 ? PALETTE.coral : PALETTE.indigoLight}
                 roughness={0.82}
@@ -976,7 +981,7 @@ function CameraFlightRig({
   const posCurve = useMemo(
     () =>
       new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.1, 1.9, 10.6),
+        new THREE.Vector3(-0.1, 2.0, 11.4),
         new THREE.Vector3(4.2, 2.5, 6.8),
         new THREE.Vector3(8.1, 1.85, 2.4),
       ]),
@@ -985,15 +990,15 @@ function CameraFlightRig({
   const lookCurve = useMemo(
     () =>
       new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.2, 0.7, 0.0),
+        new THREE.Vector3(-0.2, 0.55, 0.0),
         new THREE.Vector3(4.9, 0.35, -3.2),
         new THREE.Vector3(9.1, 0.2, -6.7),
       ]),
     [],
   );
   const smoothedT = useRef(0);
-  const tmpPos = useMemo(() => new THREE.Vector3(), []);
-  const tmpLook = useMemo(() => new THREE.Vector3(), []);
+  const tmpPosRef = useRef(new THREE.Vector3());
+  const tmpLookRef = useRef(new THREE.Vector3());
 
   useFrame(({ pointer }) => {
     const targetT = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
@@ -1001,6 +1006,8 @@ function CameraFlightRig({
       ? targetT
       : THREE.MathUtils.lerp(smoothedT.current, targetT, 0.075);
 
+    const tmpPos = tmpPosRef.current;
+    const tmpLook = tmpLookRef.current;
     posCurve.getPointAt(smoothedT.current, tmpPos);
     lookCurve.getPointAt(smoothedT.current, tmpLook);
 
@@ -1027,7 +1034,7 @@ export function StorybookWorld3D({
     <Canvas
       shadows
       dpr={[1, 1.75]}
-      camera={{ position: [-0.1, 1.9, 10.6], fov: 40, near: 0.1, far: 140 }}
+      camera={{ position: [-0.1, 2.0, 11.4], fov: 40, near: 0.1, far: 140 }}
       gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
       role="img"
       aria-label="Interactive 3D storybook scene with Book Island, waving owl mascot Ollie, drifting clouds, stars, and Course Island."

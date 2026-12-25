@@ -149,38 +149,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    const supported = canUseWebGL();
-    setWebglReady(supported);
-    if (!supported) setUse3D(false);
-
+    let cancelled = false;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(media.matches);
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     media.addEventListener("change", onChange);
 
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed.locale === "fr" || parsed.locale === "en") setLocale(parsed.locale);
-        if (Array.isArray(parsed.wishlist)) setWishlist(parsed.wishlist);
-        if (Array.isArray(parsed.cart)) setCart(parsed.cart);
-        if (Array.isArray(parsed.unlockedProductIds)) setUnlockedProductIds(parsed.unlockedProductIds);
-        if (Array.isArray(parsed.orders)) setOrders(parsed.orders);
-        if (parsed.completedLessons) setCompletedLessons(parsed.completedLessons);
-        if (parsed.quizScores) setQuizScores(parsed.quizScores);
-        if (parsed.parent) setParent(parsed.parent);
-        if (parsed.childModeActive) setChildModeActive(Boolean(parsed.childModeActive));
-        if (Array.isArray(parsed.reviews)) setReviews(parsed.reviews);
-        if (Array.isArray(parsed.coupons)) setCoupons(parsed.coupons);
-        if (parsed.banner) setBanner(parsed.banner);
-      }
-    } catch {
-      // Ignore corrupt localStorage entries gracefully.
-    }
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const supported = canUseWebGL();
+      setWebglReady(supported);
+      if (!supported) setUse3D(false);
+      setReducedMotion(media.matches);
 
-    setHydrated(true);
-    return () => media.removeEventListener("change", onChange);
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.locale === "fr" || parsed.locale === "en") setLocale(parsed.locale);
+          if (Array.isArray(parsed.wishlist)) setWishlist(parsed.wishlist);
+          if (Array.isArray(parsed.cart)) setCart(parsed.cart);
+          if (Array.isArray(parsed.unlockedProductIds)) setUnlockedProductIds(parsed.unlockedProductIds);
+          if (Array.isArray(parsed.orders)) setOrders(parsed.orders);
+          if (parsed.completedLessons) setCompletedLessons(parsed.completedLessons);
+          if (parsed.quizScores) setQuizScores(parsed.quizScores);
+          if (parsed.parent) setParent(parsed.parent);
+          if (parsed.childModeActive) setChildModeActive(Boolean(parsed.childModeActive));
+          if (Array.isArray(parsed.reviews)) setReviews(parsed.reviews);
+          if (Array.isArray(parsed.coupons)) setCoupons(parsed.coupons);
+          if (parsed.banner) setBanner(parsed.banner);
+        }
+      } catch {
+        // Ignore corrupt localStorage entries gracefully.
+      }
+
+      setHydrated(true);
+    });
+
+    return () => {
+      cancelled = true;
+      media.removeEventListener("change", onChange);
+    };
   }, []);
 
   useEffect(() => {

@@ -31,6 +31,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WebGLBoundary } from "@/components/scene/WebGLBoundary";
 import { UI_COPY } from "@/lib/i18n";
+import { AGE_GROUPS_FR, FAQS_FR, getSafetyLabel } from "@/lib/i18n-content";
 
 const StorybookWorld3D = dynamic(
   () => import("@/components/scene/StorybookWorld3D").then((m) => m.StorybookWorld3D),
@@ -496,7 +497,9 @@ export function StorybookHome() {
             </p>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {AGE_GROUPS.map((group) => (
+            {AGE_GROUPS.map((group) => {
+              const fr = locale === "fr" ? AGE_GROUPS_FR[group.id] : undefined;
+              return (
               <article
                 key={group.id}
                 className="clay-card flex flex-col rounded-[2rem] p-7 transition duration-300 hover:-translate-y-1.5"
@@ -512,12 +515,12 @@ export function StorybookHome() {
                     {group.booksCount} books · {group.coursesCount} courses
                   </span>
                 </div>
-                <h3 className="font-display mt-5 text-2xl font-extrabold">{group.label}</h3>
+                <h3 className="font-display mt-5 text-2xl font-extrabold">{fr ? fr.label : group.label}</h3>
                 <p className="mt-2 text-sm font-semibold leading-relaxed text-[#2B2A6B]/80">
-                  {group.description}
+                  {fr ? fr.description : group.description}
                 </p>
                 <ul className="mt-5 space-y-2 border-t border-[#2B2A6B]/8 pt-4 text-sm font-bold text-[#2B2A6B]/88">
-                  {group.highlights.map((item) => (
+                  {(fr ? fr.highlights : group.highlights).map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <Star className="h-3.5 w-3.5 shrink-0 fill-[#FFC857] text-[#FFC857]" aria-hidden="true" />
                       {item}
@@ -525,7 +528,8 @@ export function StorybookHome() {
                   ))}
                 </ul>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -634,8 +638,7 @@ export function StorybookHome() {
                   {t.sections.coursesTitle}
                 </h2>
                 <p className="mt-3 text-base font-semibold leading-relaxed text-[#2B2A6B]/80">
-                  Short animated episodes, gentle quizzes, hands-on paper projects,
-                  collectible badges, and printable certificates.
+                  {t.sections.coursesBody}
                 </p>
               </div>
             </div>
@@ -754,8 +757,7 @@ export function StorybookHome() {
                   {t.sections.safetyTitle}
                 </h2>
                 <p className="mt-4 text-base font-semibold leading-relaxed text-[#FFF9EF]/82">
-                  Children deserve calm, beautiful spaces online. Every decision in Moonleaf
-                  puts parent control and child privacy first.
+                  {t.sections.safetyBody}
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <Link href="/parental-consent" className="clay-button-gold rounded-full px-5 py-2.5 text-sm font-extrabold">
@@ -771,16 +773,19 @@ export function StorybookHome() {
                   { icon: Lock, title: "Child Mode + Parent PIN", desc: "Only unlocked stories and lessons appear. Leaving Child Mode requires your 4-digit PIN." },
                   { icon: EyeOff, title: "Zero Ads & Tracking", desc: "No ads, no behavioral trackers, no autoplay rabbit holes, and no surprise upsells." },
                   { icon: ShieldCheck, title: "No Public Chat or Outside Links", desc: "A completely enclosed reading garden with zero outbound links in Child Mode." },
-                  { icon: FileCheck2, title: "Parent-Only Purchases", desc: "Verified parental consent required. Payments run via Razorpay with instant PDF invoices." },
-                ].map(({ icon: Icon, title, desc }) => (
+                  { icon: FileCheck2, title: "Parent-Only Purchases", desc: "Verified parental consent required. Payments run via Stripe & Razorpay with instant PDF invoices." },
+                ].map(({ icon: Icon, title, desc }, idx) => {
+                  const localized = getSafetyLabel(locale, idx, title, desc);
+                  return (
                   <div key={title} className="rounded-3xl border border-[#FFF9EF]/14 bg-[#36357D] p-6">
                     <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFC857] text-[#1F1E4F]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <h3 className="font-display mt-4 text-xl font-extrabold">{title}</h3>
-                    <p className="mt-2 text-sm font-semibold leading-relaxed text-[#FFF9EF]/78">{desc}</p>
+                    <h3 className="font-display mt-4 text-xl font-extrabold">{localized.title}</h3>
+                    <p className="mt-2 text-sm font-semibold leading-relaxed text-[#FFF9EF]/78">{localized.desc}</p>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -794,6 +799,7 @@ export function StorybookHome() {
           <div className="mt-10 space-y-3">
             {FAQS.map((faq) => {
               const isOpen = openFaqId === faq.id;
+              const faqFr = locale === "fr" ? FAQS_FR[faq.id] : undefined;
               return (
                 <div key={faq.id} className="clay-card overflow-hidden rounded-3xl">
                   <button
@@ -803,7 +809,7 @@ export function StorybookHome() {
                     className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
                   >
                     <span className="font-display text-lg font-extrabold sm:text-xl">
-                      {faq.question}
+                      {faqFr ? faqFr.question : faq.question}
                     </span>
                     <ChevronDown
                       className={`h-5 w-5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
@@ -812,7 +818,7 @@ export function StorybookHome() {
                   </button>
                   {isOpen && (
                     <div className="px-6 pb-5 text-sm font-semibold leading-relaxed text-[#2B2A6B]/82 sm:text-base">
-                      {faq.answer}
+                      {faqFr ? faqFr.answer : faq.answer}
                     </div>
                   )}
                 </div>

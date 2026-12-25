@@ -17,7 +17,6 @@ import {
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useApp } from "@/components/AppProvider";
-import { BOOKS } from "@/lib/data";
 import { getBookById, getCourseById } from "@/lib/catalog";
 import { formatUsd } from "@/lib/pricing";
 import { playPageTurn, playSoftChime } from "@/lib/audio";
@@ -97,9 +96,7 @@ export function ProductDetailClient({ id }: { id: string }) {
     setComment("");
   };
 
-  const singleBookList = bookData
-    ? [bookData, ...BOOKS.filter((b) => b.id !== bookData.id)].slice(0, 3)
-    : [];
+  const singleBookList = bookData ? [bookData] : [];
 
   return (
     <div className="min-h-screen bg-[#FFF9EF] text-[#2B2A6B]">

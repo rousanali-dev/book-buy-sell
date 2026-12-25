@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import type { BookItem, BookSpread } from "@/lib/data";
@@ -154,11 +154,26 @@ function TactileBook({
   const flipLeafRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
 
-  const coverTexture = useLoader(THREE.TextureLoader, book.coverImage);
-  useMemo(() => {
-    coverTexture.colorSpace = THREE.SRGBColorSpace;
-    coverTexture.anisotropy = 4;
-  }, [coverTexture]);
+  const [coverTexture, setCoverTexture] = useState<THREE.Texture | null>(null);
+  useEffect(() => {
+    let active = true;
+    let loadedTex: THREE.Texture | null = null;
+    const loader = new THREE.TextureLoader();
+    loader.load(book.coverImage, (tex) => {
+      if (!active) {
+        tex.dispose();
+        return;
+      }
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      loadedTex = tex;
+      setCoverTexture(tex);
+    });
+    return () => {
+      active = false;
+      loadedTex?.dispose();
+    };
+  }, [book.coverImage]);
 
   const currentSpread = book.spreads[Math.min(spreadIndex, book.spreads.length - 1)] ?? book.spreads[0];
   const prevSpread = book.spreads[Math.max(0, spreadIndex - 1)] ?? book.spreads[0];
@@ -315,7 +330,11 @@ function TactileBook({
         {/* Illustrated Matte-Clay Cover Art */}
         <mesh position={[bookW / 2 + 0.02, 0, 0.044]}>
           <planeGeometry args={[bookW - 0.14, bookH - 0.14]} />
-          <meshStandardMaterial map={coverTexture} roughness={0.68} />
+          <meshStandardMaterial
+            map={coverTexture ?? undefined}
+            color={coverTexture ? "#FFFFFF" : book.coverColor}
+            roughness={0.68}
+          />
         </mesh>
 
         {/* Inside Left Spread Page (visible when cover swings open) */}
@@ -338,7 +357,7 @@ export function InteractiveBookShelf3D({
   onSpreadChange,
 }: ShelfProps) {
   const displayBooks = books.slice(0, 3);
-  const positions = [-2.35, 0, 2.35];
+  const positions = displayBooks.length === 1 ? [0] : displayBooks.length === 2 ? [-1.5, 1.5] : [-2.35, 0, 2.35];
 
   return (
     <Canvas
