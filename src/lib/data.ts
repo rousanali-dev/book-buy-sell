@@ -14,8 +14,8 @@ export interface BookItem {
   ageGroup: "4–6" | "7–9" | "10–12";
   subject: string;
   language: string;
-  priceInr: number;
-  originalPriceInr?: number;
+  priceUsd: number;
+  originalPriceUsd?: number;
   rating: number;
   reviewsCount: number;
   coverImage: string;
@@ -35,7 +35,7 @@ export interface CourseItem {
   lessons: number;
   duration: string;
   badgeName: string;
-  priceInr: number;
+  priceUsd: number;
   rating: number;
   accent: "coral" | "sky" | "gold";
   summary: string;
@@ -78,8 +78,8 @@ export const BOOKS: BookItem[] = [
     ageGroup: "4–6",
     subject: "Bedtime & Kindness",
     language: "English & Hindi",
-    priceInr: 349,
-    originalPriceInr: 449,
+    priceUsd: 9,
+    originalPriceUsd: 12,
     rating: 4.9,
     reviewsCount: 184,
     coverImage: "/images/book-lantern-keeper.jpg",
@@ -128,8 +128,8 @@ export const BOOKS: BookItem[] = [
     ageGroup: "7–9",
     subject: "Nature & Mystery",
     language: "English",
-    priceInr: 429,
-    originalPriceInr: 520,
+    priceUsd: 11,
+    originalPriceUsd: 14,
     rating: 4.8,
     reviewsCount: 142,
     coverImage: "/images/book-whispering-river.jpg",
@@ -178,8 +178,8 @@ export const BOOKS: BookItem[] = [
     ageGroup: "10–12",
     subject: "History & Maps",
     language: "English & Hindi",
-    priceInr: 499,
-    originalPriceInr: 649,
+    priceUsd: 14,
+    originalPriceUsd: 18,
     rating: 4.9,
     reviewsCount: 219,
     coverImage: "/images/book-clockwork-atlas.jpg",
@@ -228,7 +228,7 @@ export const BOOKS: BookItem[] = [
     ageGroup: "7–9",
     subject: "Space & Crafts",
     language: "English",
-    priceInr: 399,
+    priceUsd: 10,
     rating: 4.8,
     reviewsCount: 98,
     coverImage: "/images/book-origami-rocket.jpg",
@@ -301,7 +301,7 @@ export const COURSES: CourseItem[] = [
     lessons: 18,
     duration: "3 hrs 20 min",
     badgeName: "Lantern Reader",
-    priceInr: 799,
+    priceUsd: 19,
     rating: 4.9,
     accent: "coral",
     summary:
@@ -322,7 +322,7 @@ export const COURSES: CourseItem[] = [
     lessons: 22,
     duration: "4 hrs 15 min",
     badgeName: "Star Navigator",
-    priceInr: 999,
+    priceUsd: 24,
     rating: 4.9,
     accent: "sky",
     summary:
@@ -343,7 +343,7 @@ export const COURSES: CourseItem[] = [
     lessons: 24,
     duration: "5 hrs 05 min",
     badgeName: "Fold Master",
-    priceInr: 1299,
+    priceUsd: 29,
     rating: 4.8,
     accent: "gold",
     summary:
@@ -384,7 +384,7 @@ export const REVIEWS: ReviewItem[] = [
     city: "Pune",
     childAge: "Mom of Ira (11)",
     quote:
-      "The Clockwork Atlas sparked a whole family dinner conversation about sundials and monsoon trade winds. Worth every single rupee.",
+      "The Clockwork Atlas sparked a whole family dinner conversation about sundials and monsoon trade winds. Worth every single penny.",
     item: "Clockwork Atlas of India",
     rating: 5,
   },
@@ -395,7 +395,7 @@ export const FAQS: FaqItem[] = [
     id: "faq-1",
     question: "Who creates the account and handles payments?",
     answer:
-      "Only parents or guardians can create an account, verify consent, and purchase books or courses. Checkout uses Razorpay with instant GST-ready PDF invoices sent to the parent's email.",
+      "Only parents or guardians can create an account, verify consent, and purchase books or courses. Checkout uses Razorpay with instant PDF invoices sent to the parent's email.",
   },
   {
     id: "faq-2",

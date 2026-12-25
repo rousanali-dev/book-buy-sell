@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
+import { AppProvider } from "@/components/AppProvider";
 import "./globals.css";
 
 const baloo2 = Baloo_2({
@@ -37,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${baloo2.variable} ${nunito.variable}`}>
       <body className="antialiased selection:bg-[#FFC857] selection:text-[#1F1E4F]">
-        {children}
+        <AppProvider>{children}</AppProvider>
       </body>
     </html>
   );

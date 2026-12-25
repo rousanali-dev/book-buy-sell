@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Moonleaf — 3D Storybook Books & Courses (Ages 4–12)
 
-## Getting Started
+A premium, parent-safe, ad-free animated storybook platform built with **Next.js 16**, **Tailwind CSS v4**, **React Three Fiber**, **GSAP**, **Supabase**, and **Razorpay**.
 
-First, run the development server:
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the local URL printed in your terminal (default `http://localhost:3000`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+No API keys are required to explore the app locally—Supabase and Razorpay run in safe, clearly-labeled preview modes until you copy `.env.example` to `.env.local` and fill in your credentials.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Routes
 
-## Learn More
+### Public & Parent Views
+- `/` — 3D Storybook Home Page (Book Island, waving cursor-tracking owl **Ollie**, GSAP scroll flight to Course Island, interactive openable 3D bookshelf, age groups, bestsellers, courses, reviews, safety promise, FAQ)
+- `/shop` — Full catalog search & filters (type, age, subject, $ price, language, sort)
+- `/product/[id]` — 3D book preview / course sample lesson player, $ pricing, wishlist, cart, and moderated parent review submission
+- `/wishlist` — Saved books & courses
+- `/cart` — Quantity controls, server-validated coupons (`STORY10`, `WELCOME15`, `MOONLEAF5`), USD tax calculation, Razorpay checkout
+- `/invoices/[orderId]` — Printable PDF invoice
+- `/auth` — Parent-only Sign Up / Sign In with Verified Parental Consent & Child Mode PIN setup
+- `/account` — Parent dashboard, Child Mode PIN controls, order & invoice history
+- `/library` — Unlocked books reader, course episodes, interactive quizzes, badges, printable certificates
+- `/child` — Enclosed Child Mode (zero ads, zero prices, zero outside links, numeric 4-digit Parent PIN exit; default preview PIN: `2468`)
+- `/privacy`, `/terms`, `/refund-policy`, `/parental-consent` — Dedicated safety & legal pages
 
-To learn more about Next.js, take a look at the following resources:
+### Single-Owner Admin (`/admin` & `/api/admin/overview`)
+- Locked server-side via `src/lib/auth/admin-guard.ts`:
+  1. Authenticated Supabase session
+  2. Email matches `OWNER_ADMIN_EMAIL`
+  3. `profiles.role === 'owner_admin'` (DB unique index allows at most **one** owner account; trigger prevents self-escalation)
+  4. Verified TOTP 2FA (`aal2` MFA level)
+- Includes sales chart ($), orders, parent families, products CRUD, asset upload validator, coupons, review approval queue, and homepage banners editor.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Connecting Supabase & Razorpay
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Copy `.env.example` to `.env.local` and fill in your keys (never commit `.env.local`).
+2. Run `supabase/schema.sql` in your Supabase SQL Editor.
+3. Promote your single owner account to `owner_admin` via the Supabase service role and enroll a TOTP authenticator app for MFA (`aal2`).
+4. Add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `NEXT_PUBLIC_RAZORPAY_KEY_ID` to enable live Razorpay order creation and `HMAC-SHA256` signature verification.
 
-## Deploy on Vercel
+## Verification
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx tsc --noEmit
+npm run build
+```
