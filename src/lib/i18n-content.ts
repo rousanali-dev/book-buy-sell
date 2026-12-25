@@ -24,6 +24,79 @@ export const AGE_GROUPS_FR: Record<
   },
 };
 
+export const PRODUCTS_FR: Record<
+  string,
+  { title: string; subject: string; language: string; summary: string }
+> = {
+  "lantern-keeper": {
+    title: "La Petite Gardienne de Lanterne",
+    subject: "Soir & Bienveillance",
+    language: "Anglais & Français",
+    summary:
+      "Lorsque les nuages cachent les étoiles, la petite Tara porte sa lanterne dorée le long de la colline pour guider les lucioles.",
+  },
+  "whispering-river": {
+    title: "Riya et la Rivière qui Murmure",
+    subject: "Nature & Mystère",
+    language: "Anglais",
+    summary:
+      "À bord de son bateau en papier corail, Riya suit des loutres espiègles entre les nénuphars pour découvrir pourquoi le ruisseau chante.",
+  },
+  "clockwork-atlas": {
+    title: "Atlas Mécanique du Monde",
+    subject: "Histoire & Cartes",
+    language: "Anglais & Français",
+    summary:
+      "Tournez la boussole en laiton de l'observatoire de Greenwich aux ballons parisiens et aux cartes atlantiques pleines d'énigmes.",
+  },
+  "origami-rocket": {
+    title: "Le Club de la Fusée en Origami",
+    subject: "Espace & Bricolage",
+    language: "Anglais",
+    summary:
+      "Milo le chat astronaute et trois constructeurs transforment des pliages en papier en surprises sur la gravité et l'entraide.",
+  },
+  "phonics-storytelling": {
+    title: "Aventure Lecture & Contes",
+    subject: "Lecture & Expression",
+    language: "Anglais & Français",
+    summary:
+      "Jeux de sons ludiques, marionnettes et histoires apaisantes pour aider les jeunes lecteurs à prendre confiance.",
+  },
+  "space-explorers": {
+    title: "Laboratoire des Explorateurs de l'Espace",
+    subject: "Espace & Sciences",
+    language: "Anglais",
+    summary:
+      "Explorez les constellations aux États-Unis, au Royaume-Uni et en France, fabriquez un spectroscope et gagnez votre badge.",
+  },
+  "origami-math": {
+    title: "Maths par l'Origami & les Casse-têtes",
+    subject: "Géométrie & Logique",
+    language: "Anglais & Français",
+    summary:
+      "Découvrez fractions, angles et symétrie simplement en pliant des grues, étoiles modulaires et boîtes géométriques.",
+  },
+};
+
+export const REVIEWS_FR: Record<string, { childAge: string; quote: string }> = {
+  "rev-1": {
+    childAge: "Maman de Maya (6 ans)",
+    quote:
+      "On retrouve enfin le plaisir d'un vrai album illustré plutôt qu'une appli bruyante. Le Mode Enfant avec mon PIN me rassure totalement.",
+  },
+  "rev-2": {
+    childAge: "Papa de Léo (9 ans)",
+    quote:
+      "Léo a terminé le Laboratoire de l'Espace en deux week-ends calmes et a affiché fièrement son badge. Zéro pub, zéro distraction.",
+  },
+  "rev-3": {
+    childAge: "Maman de Chloé (11 ans)",
+    quote:
+      "L'Atlas Mécanique a lancé toute une discussion en famille sur Greenwich et les vents de l'Atlantique. Un vrai coup de cœur.",
+  },
+};
+
 export const SAFETY_CARDS_FR = [
   {
     title: "Mode Enfant + PIN Parent",
@@ -81,4 +154,15 @@ export function getSafetyLabel(locale: Locale, idx: number, fallbackTitle: strin
     return SAFETY_CARDS_FR[idx];
   }
   return { title: fallbackTitle, desc: fallbackDesc };
+}
+
+export function getProductText(
+  locale: Locale,
+  id: string,
+  fallback: { title: string; subject: string; language: string; summary: string },
+) {
+  if (locale === "fr" && PRODUCTS_FR[id]) {
+    return PRODUCTS_FR[id];
+  }
+  return fallback;
 }

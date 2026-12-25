@@ -31,7 +31,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WebGLBoundary } from "@/components/scene/WebGLBoundary";
 import { UI_COPY } from "@/lib/i18n";
-import { AGE_GROUPS_FR, FAQS_FR, getSafetyLabel } from "@/lib/i18n-content";
+import { AGE_GROUPS_FR, FAQS_FR, REVIEWS_FR, getProductText, getSafetyLabel } from "@/lib/i18n-content";
 
 const StorybookWorld3D = dynamic(
   () => import("@/components/scene/StorybookWorld3D").then((m) => m.StorybookWorld3D),
@@ -552,6 +552,7 @@ export function StorybookHome() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {BOOKS.map((book) => {
               const saved = wishlist.includes(book.id);
+              const bt = getProductText(locale, book.id, book);
               return (
                 <article
                   key={book.id}
@@ -584,11 +585,11 @@ export function StorybookHome() {
 
                   <div className="flex flex-1 flex-col px-1.5 pb-1 pt-4">
                     <p className="text-xs font-bold text-[#2B2A6B]/65">
-                      {book.subject} · {book.language}
+                      {bt.subject} · {bt.language}
                     </p>
                     <Link href={`/product/${book.id}`}>
                       <h3 className="font-display mt-1 text-xl font-extrabold leading-snug hover:text-[#FF7A6B]">
-                        {book.title}
+                        {bt.title}
                       </h3>
                     </Link>
                     <p className="mt-0.5 text-xs font-bold text-[#2B2A6B]/65">by {book.author}</p>
@@ -645,6 +646,7 @@ export function StorybookHome() {
 
             <div className="mt-10 grid gap-6 md:grid-cols-3">
               {COURSES.map((course) => {
+                const ct = getProductText(locale, course.id, { title: course.title, subject: course.subject, language: "EN/FR", summary: course.summary });
                 const badgeBg =
                   course.accent === "coral"
                     ? "#FFD0C9"
@@ -671,12 +673,12 @@ export function StorybookHome() {
 
                     <Link href={`/product/${course.id}`}>
                       <h3 className="font-display mt-4 text-2xl font-extrabold leading-snug hover:text-[#FF7A6B]">
-                        {course.title}
+                        {ct.title}
                       </h3>
                     </Link>
                     <p className="mt-1 text-xs font-bold text-[#2B2A6B]/65">{course.instructor}</p>
                     <p className="mt-3 text-sm font-semibold leading-relaxed text-[#2B2A6B]/80">
-                      {course.summary}
+                      {ct.summary}
                     </p>
 
                     <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#2B2A6B]/8 pt-4 text-xs font-extrabold text-[#2B2A6B]/75">
@@ -724,7 +726,9 @@ export function StorybookHome() {
             </h2>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {REVIEWS.map((rev) => (
+            {REVIEWS.map((rev) => {
+              const rfr = locale === "fr" ? REVIEWS_FR[rev.id] : undefined;
+              return (
               <article key={rev.id} className="clay-card flex flex-col rounded-[1.9rem] p-7">
                 <div className="flex gap-1">
                   {Array.from({ length: rev.rating }).map((_, idx) => (
@@ -732,16 +736,17 @@ export function StorybookHome() {
                   ))}
                 </div>
                 <blockquote className="mt-4 flex-1 text-base font-semibold leading-relaxed text-[#2B2A6B]/88">
-                  “{rev.quote}”
+                  “{rfr ? rfr.quote : rev.quote}”
                 </blockquote>
                 <div className="mt-6 border-t border-[#2B2A6B]/8 pt-4">
                   <p className="font-display text-lg font-extrabold">{rev.parentName}</p>
                   <p className="text-xs font-bold text-[#2B2A6B]/65">
-                    {rev.childAge} · {rev.city} · Verified buyer
+                    {rfr ? rfr.childAge : rev.childAge} · {rev.city} · {locale === "fr" ? "Achat vérifié" : "Verified buyer"}
                   </p>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
 

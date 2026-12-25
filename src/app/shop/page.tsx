@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { useApp } from "@/components/AppProvider";
 import { formatUsd } from "@/lib/pricing";
 import { UI_COPY } from "@/lib/i18n";
+import { getProductText } from "@/lib/i18n-content";
 
 export default function ShopPage() {
   const { locale, products, wishlist, toggleWishlist, addToCart } = useApp();
@@ -220,6 +221,7 @@ export default function ShopPage() {
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((item) => {
               const saved = wishlist.includes(item.id);
+              const pt = getProductText(locale, item.id, item);
               return (
                 <article
                   key={item.id}
@@ -256,15 +258,15 @@ export default function ShopPage() {
 
                   <div className="flex flex-1 flex-col px-2 pb-1.5 pt-4">
                     <p className="text-xs font-bold text-[#2B2A6B]/65">
-                      {item.subject} · {item.language}
+                      {pt.subject} · {pt.language}
                     </p>
                     <Link href={`/product/${item.id}`}>
                       <h2 className="font-display mt-1 text-2xl font-extrabold leading-snug text-[#2B2A6B] hover:text-[#FF7A6B]">
-                        {item.title}
+                        {pt.title}
                       </h2>
                     </Link>
                     <p className="mt-1 text-sm font-semibold leading-relaxed text-[#2B2A6B]/78">
-                      {item.summary}
+                      {pt.summary}
                     </p>
 
                     <div className="mt-3 flex items-center gap-2 text-xs font-extrabold text-[#2B2A6B]">
