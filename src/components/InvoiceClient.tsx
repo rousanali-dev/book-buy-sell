@@ -77,7 +77,13 @@ export function InvoiceClient({ orderId }: { orderId: string }) {
                 })}
               </p>
               <span className="mt-1 inline-block rounded-full bg-[#DCFCE7] px-3 py-0.5 text-[11px] font-extrabold text-[#166534]">
-                PAID ({order.mode === "razorpay_live" ? "Razorpay" : "Sandbox Preview"})
+                PAID (
+                {order.mode === "stripe_live"
+                  ? "Stripe"
+                  : order.mode === "razorpay_live"
+                    ? "Razorpay"
+                    : `${order.paymentProvider === "stripe" ? "Stripe" : "Razorpay"} Sandbox Preview`}
+                )
               </span>
             </div>
           </div>

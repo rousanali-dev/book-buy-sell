@@ -30,6 +30,7 @@ import { useApp } from "@/components/AppProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WebGLBoundary } from "@/components/scene/WebGLBoundary";
+import { UI_COPY } from "@/lib/i18n";
 
 const StorybookWorld3D = dynamic(
   () => import("@/components/scene/StorybookWorld3D").then((m) => m.StorybookWorld3D),
@@ -50,11 +51,14 @@ export function StorybookHome() {
     webglReady,
     reducedMotion,
     soundEnabled,
+    locale,
     wishlist,
     toggleWishlist,
     addToCart,
     banner,
   } = useApp();
+
+  const t = UI_COPY[locale];
 
   const [activeIsland, setActiveIsland] = useState<"book" | "course">("book");
   const [shelfBookId, setShelfBookId] = useState<string | null>(null);
@@ -195,10 +199,10 @@ export function StorybookHome() {
             >
               <div className="clay-card max-w-[465px] rounded-[2rem] p-6 sm:p-8">
                 <h1 className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-[#2B2A6B] sm:text-[2.95rem]">
-                  {banner.heroTitle}
+                  {locale === "fr" ? t.hero.title : banner.heroTitle}
                 </h1>
                 <p className="mt-3.5 text-sm font-semibold leading-relaxed text-[#2B2A6B]/84 sm:text-base">
-                  {banner.heroSubtitle}
+                  {locale === "fr" ? t.hero.subtitle : banner.heroSubtitle}
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -207,7 +211,7 @@ export function StorybookHome() {
                     className="clay-button-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold"
                   >
                     <BookOpen className="h-4 w-4" aria-hidden="true" />
-                    Explore Shop
+                    {t.hero.exploreShop}
                   </Link>
                   <button
                     type="button"
@@ -215,13 +219,13 @@ export function StorybookHome() {
                     className="clay-button-cream inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold"
                   >
                     <Compass className="h-4 w-4" aria-hidden="true" />
-                    Fly to Course Island
+                    {t.hero.flyToCourse}
                   </button>
                 </div>
 
                 <p className="mt-5 flex items-center gap-1.5 text-xs font-bold text-[#2B2A6B]/75">
                   <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#FF7A6B]" aria-hidden="true" />
-                  Move cursor to greet Ollie · Click a floating book · Scroll to fly
+                  {t.hero.hint}
                 </p>
               </div>
             </div>
@@ -240,26 +244,24 @@ export function StorybookHome() {
                   Course Island
                 </span>
                 <h2 className="font-display mt-1 text-3xl font-extrabold leading-tight text-[#2B2A6B] sm:text-4xl">
-                  Curious lessons, tiny quizzes &amp; proud badges.
+                  {t.hero.courseTitle}
                 </h2>
                 <p className="mt-3 text-sm font-semibold leading-relaxed text-[#2B2A6B]/80 sm:text-base">
-                  Step into our floating observatory classroom for story-led phonics,
-                  backyard astronomy, and origami geometry—paced calmly with printable
-                  certificates for parents to frame.
+                  {t.hero.courseBody}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
                     href="/shop"
                     className="clay-button-gold inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold"
                   >
-                    Browse Courses
+                    {t.hero.browseCourses}
                   </Link>
                   <button
                     type="button"
                     onClick={() => flyToIsland("book")}
                     className="clay-button-cream inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-extrabold"
                   >
-                    Back to Book Island
+                    {t.hero.backToBooks}
                   </button>
                 </div>
               </div>
@@ -278,7 +280,7 @@ export function StorybookHome() {
                   activeIsland === "book" ? "bg-[#2B2A6B] text-[#FFF9EF]" : "text-[#2B2A6B]/75"
                 }`}
               >
-                Book Island
+                {t.hero.bookIsland}
               </button>
               <button
                 type="button"
@@ -287,7 +289,7 @@ export function StorybookHome() {
                   activeIsland === "course" ? "bg-[#2B2A6B] text-[#FFF9EF]" : "text-[#2B2A6B]/75"
                 }`}
               >
-                Course Island
+                {t.hero.courseIsland}
               </button>
             </div>
           </div>
@@ -297,10 +299,10 @@ export function StorybookHome() {
         <section className="border-y border-[#2B2A6B]/10 bg-[#FFFDF8]">
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-5 py-5 sm:px-8 lg:grid-cols-4">
             {[
-              { icon: EyeOff, text: "Zero ads or child tracking" },
-              { icon: Lock, text: "Parent-only accounts & PIN exit" },
-              { icon: ShieldCheck, text: "Verified parental consent" },
-              { icon: FileCheck2, text: "Razorpay checkout & PDF invoices" },
+              { icon: EyeOff, text: t.trustStrip[0] },
+              { icon: Lock, text: t.trustStrip[1] },
+              { icon: ShieldCheck, text: t.trustStrip[2] },
+              { icon: FileCheck2, text: t.trustStrip[3] },
             ].map(({ icon: Icon, text }) => (
               <div
                 key={text}
@@ -319,11 +321,10 @@ export function StorybookHome() {
         <section id="storybook-shelf" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-20 sm:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Tilt, open &amp; turn real storybook pages
+              {t.shelf.title}
             </h2>
             <p className="mt-3 text-base font-semibold text-[#2B2A6B]/78">
-              Hover over any clay hardcover to tilt it toward you. Click to open its
-              hinged cover and flip through illustrated sample spreads.
+              {t.shelf.subtitle}
             </p>
           </div>
 
@@ -477,7 +478,7 @@ export function StorybookHome() {
                 </div>
               ) : (
                 <p className="text-xs font-bold text-[#2B2A6B]/70">
-                  Select a title above or click a 3D book to open
+                  {t.shelf.selectHint}
                 </p>
               )}
             </div>
@@ -488,10 +489,10 @@ export function StorybookHome() {
         <section id="ages" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16 sm:px-8">
           <div className="max-w-2xl">
             <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Curated for every stage from 4 to 12
+              {t.sections.agesTitle}
             </h2>
             <p className="mt-2.5 text-base font-semibold text-[#2B2A6B]/78">
-              Reading levels, lesson length, and typography grow naturally alongside your child.
+              {t.sections.agesSubtitle}
             </p>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -533,14 +534,14 @@ export function StorybookHome() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-                Bestselling Storybooks
+                {t.sections.bestsellersTitle}
               </h2>
               <p className="mt-2 text-base font-semibold text-[#2B2A6B]/78">
-                Handcrafted matte-clay illustrations paired with warm, memorable storytelling.
+                {t.sections.bestsellersSubtitle}
               </p>
             </div>
             <Link href="/shop" className="clay-button-cream rounded-full px-5 py-2.5 text-sm font-extrabold">
-              View full shop
+              {t.sections.viewFullShop}
             </Link>
           </div>
 
@@ -601,7 +602,7 @@ export function StorybookHome() {
                         }}
                         className="clay-button-gold rounded-full px-4 py-2 text-xs font-extrabold"
                       >
-                        Peek inside
+                        {t.sections.peekInside}
                       </button>
                     </div>
                   </div>
@@ -627,10 +628,10 @@ export function StorybookHome() {
               </div>
               <div className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-6">
                 <span className="font-display text-sm font-extrabold text-[#FF7A6B]">
-                  From Course Island
+                  {t.sections.fromCourseIsland}
                 </span>
                 <h2 className="font-display mt-1 text-3xl font-extrabold leading-tight sm:text-4xl">
-                  Joyful video courses that turn screen time into maker time
+                  {t.sections.coursesTitle}
                 </h2>
                 <p className="mt-3 text-base font-semibold leading-relaxed text-[#2B2A6B]/80">
                   Short animated episodes, gentle quizzes, hands-on paper projects,
@@ -702,7 +703,7 @@ export function StorybookHome() {
                         }}
                         className="clay-button-indigo rounded-full px-4 py-2 text-xs font-extrabold"
                       >
-                        View syllabus
+                        {t.sections.viewSyllabus}
                       </button>
                     </div>
                   </article>
@@ -716,7 +717,7 @@ export function StorybookHome() {
         <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Loved by thoughtful parents in the US, UK & France
+              {t.sections.reviewsTitle}
             </h2>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -747,10 +748,10 @@ export function StorybookHome() {
             <div className="grid items-center gap-12 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <span className="font-display text-sm font-extrabold text-[#FFC857]">
-                  Our Safety Promise
+                  {t.sections.safetyEyebrow}
                 </span>
                 <h2 className="font-display mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">
-                  Built like a quiet children’s library, never an ad machine.
+                  {t.sections.safetyTitle}
                 </h2>
                 <p className="mt-4 text-base font-semibold leading-relaxed text-[#FFF9EF]/82">
                   Children deserve calm, beautiful spaces online. Every decision in Moonleaf
@@ -758,10 +759,10 @@ export function StorybookHome() {
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <Link href="/parental-consent" className="clay-button-gold rounded-full px-5 py-2.5 text-sm font-extrabold">
-                    Read Parental Consent Policy
+                    {t.sections.readConsent}
                   </Link>
                   <Link href="/child" className="rounded-full border border-[#FFF9EF]/30 px-5 py-2.5 text-sm font-extrabold text-[#FFF9EF] hover:bg-[#FFF9EF]/10">
-                    Try Child Mode
+                    {t.sections.tryChildMode}
                   </Link>
                 </div>
               </div>
@@ -788,7 +789,7 @@ export function StorybookHome() {
         {/* FAQ */}
         <section id="faq" className="mx-auto max-w-4xl scroll-mt-20 px-5 py-20 sm:px-8">
           <h2 className="font-display text-center text-3xl font-extrabold sm:text-4xl">
-            Questions parents ask
+            {t.sections.faqTitle}
           </h2>
           <div className="mt-10 space-y-3">
             {FAQS.map((faq) => {

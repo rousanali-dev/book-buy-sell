@@ -54,8 +54,9 @@ export interface StoredOrder {
   couponCode?: string;
   razorpayOrderId: string;
   razorpayPaymentId: string;
+  paymentProvider?: "stripe" | "razorpay";
   status: "paid" | "refunded";
-  mode: "razorpay_live" | "sandbox_preview";
+  mode: "stripe_live" | "razorpay_live" | "sandbox_preview";
 }
 
 export interface CatalogProduct {

@@ -3,15 +3,26 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useMemo, useState } from "react";
-import { Lock, Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2 } from "lucide-react";
+import {
+  CreditCard,
+  Lock,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Tag,
+  Trash2,
+} from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useApp } from "@/components/AppProvider";
 import { calculateOrderTotals, formatUsd } from "@/lib/pricing";
+import { UI_COPY } from "@/lib/i18n";
 
 export default function CartPage() {
   const router = useRouter();
   const {
+    locale,
     cart,
     products,
     updateCartQty,
@@ -25,6 +36,9 @@ export default function CartPage() {
     showToast,
   } = useApp();
 
+  const t = UI_COPY[locale];
+
+  const [paymentMethod, setPaymentMethod] = useState<"stripe" | "razorpay">("stripe");
   const [couponInput, setCouponInput] = useState(appliedCoupon);
   const [couponMessage, setCouponMessage] = useState<string | null>(null);
   const [parentName, setParentName] = useState(parent?.fullName ?? "");
@@ -78,7 +92,7 @@ export default function CartPage() {
         return;
       }
       setAppliedCoupon(code);
-      setCouponMessage(`Applied ${code}! You saved ${formatUsd(data.totals.discountUsd)}.`);
+      setCouponMessage(`Applied ${code}! Saved ${formatUsd(data.totals.discountUsd)}.`);
     } catch {
       const check = calculateOrderTotals(lines, code, coupons);
       if (check.couponError) {
@@ -103,6 +117,58 @@ export default function CartPage() {
 
     setCheckingOut(true);
     try {
+      if (paymentMethod === "stripe") {
+        const res = await fetch("/api/checkout/stripe/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: lines.map((l) => ({ productId: l.id, quantity: l.quantity })),
+            couponCode: appliedCoupon || undefined,
+            customerEmail: parentEmail.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ?? "Unable to create Stripe session");
+
+        if (data.mode === "stripe_live" && data.url) {
+          window.location.href = data.url;
+          return;
+        }
+
+        // Sandbox preview checkout when STRIPE_SECRET_KEY isn't configured yet
+        const newOrderId = `ord-${Date.now()}`;
+        const invoiceNumber = `ML-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        recordOrder({
+          id: newOrderId,
+          invoiceNumber,
+          createdAt: new Date().toISOString(),
+          parentName: parentName.trim(),
+          parentEmail: parentEmail.trim(),
+          items: lines.map((l) => ({
+            productId: l.id,
+            type: l.type,
+            title: l.product.title,
+            unitPriceUsd: l.unitPriceUsd,
+            quantity: l.quantity,
+          })),
+          subtotalUsd: data.totals.subtotalUsd,
+          discountUsd: data.totals.discountUsd,
+          taxUsd: data.totals.taxUsd,
+          totalUsd: data.totals.totalUsd,
+          couponCode: appliedCoupon || undefined,
+          razorpayOrderId: data.sessionId,
+          razorpayPaymentId: `pi_MLSandbox_${Date.now()}`,
+          paymentProvider: "stripe",
+          status: "paid",
+          mode: "sandbox_preview",
+        });
+        clearCart();
+        showToast("Stripe sandbox order complete! Unlocked in My Library.");
+        router.push(`/invoices/${newOrderId}`);
+        return;
+      }
+
+      // Razorpay flow
       const orderRes = await fetch("/api/checkout/razorpay/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -112,11 +178,8 @@ export default function CartPage() {
         }),
       });
       const orderData = await orderRes.json();
-      if (!orderRes.ok) {
-        throw new Error(orderData.error ?? "Unable to start checkout");
-      }
+      if (!orderRes.ok) throw new Error(orderData.error ?? "Unable to start Razorpay checkout");
 
-      // Sandbox preview flow (when RAZORPAY_KEY_ID/SECRET are not set yet)
       if (orderData.mode === "sandbox_preview") {
         const verifyRes = await fetch("/api/checkout/razorpay/verify", {
           method: "POST",
@@ -151,17 +214,17 @@ export default function CartPage() {
           couponCode: appliedCoupon || undefined,
           razorpayOrderId: orderData.orderId,
           razorpayPaymentId: verifyData.paymentId,
+          paymentProvider: "razorpay",
           status: "paid",
           mode: "sandbox_preview",
         });
         clearCart();
-        showToast("Order complete! Books & courses unlocked in My Library.");
+        showToast("Razorpay sandbox order complete! Unlocked in My Library.");
         router.push(`/invoices/${newOrderId}`);
         return;
       }
 
-      // Live Razorpay checkout ready note (opens official Razorpay Checkout script when configured)
-      showToast("Razorpay order created! Configure checkout.js handler to capture live card/UPI.");
+      showToast("Razorpay order created! Configure checkout.js handler to capture live card.");
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Checkout failed");
     } finally {
@@ -178,26 +241,20 @@ export default function CartPage() {
             <ShoppingBag className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
-              Parent Cart &amp; Checkout
-            </h1>
-            <p className="text-sm font-semibold text-[#2B2A6B]/70">
-              Verified adult checkout via Razorpay · Instant PDF invoice
-            </p>
+            <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{t.cart.title}</h1>
+            <p className="text-sm font-semibold text-[#2B2A6B]/70">{t.cart.subtitle}</p>
           </div>
         </div>
 
         {lines.length === 0 ? (
           <div className="clay-card mt-8 rounded-[2rem] p-12 text-center">
-            <p className="font-display text-2xl font-extrabold">Your cart is empty</p>
-            <p className="mt-2 text-sm font-semibold text-[#2B2A6B]/70">
-              Explore illustrated books and bite-sized courses for ages 4–12.
-            </p>
+            <p className="font-display text-2xl font-extrabold">{t.cart.emptyTitle}</p>
+            <p className="mt-2 text-sm font-semibold text-[#2B2A6B]/70">{t.cart.emptyBody}</p>
             <Link
               href="/shop"
               className="clay-button-gold mt-6 inline-block rounded-full px-6 py-3 text-sm font-extrabold"
             >
-              Visit Shop
+              {t.cart.visitShop}
             </Link>
           </div>
         ) : (
@@ -220,9 +277,7 @@ export default function CartPage() {
                       {product.ageGroup}
                     </p>
                     <h2 className="font-display text-xl font-extrabold">{product.title}</h2>
-                    <p className="text-sm font-extrabold text-[#2B2A6B]">
-                      {formatUsd(product.priceUsd)}
-                    </p>
+                    <p className="text-sm font-extrabold">{formatUsd(product.priceUsd)}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
@@ -260,20 +315,20 @@ export default function CartPage() {
               <form onSubmit={handleApplyCoupon} className="clay-card rounded-[1.8rem] p-5">
                 <label className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#2B2A6B]/70">
                   <Tag className="h-3.5 w-3.5 text-[#FF7A6B]" aria-hidden="true" />
-                  Coupon Code
+                  {t.cart.couponLabel}
                 </label>
                 <div className="mt-2.5 flex gap-2">
                   <input
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="Try STORY10, WELCOME15, or MOONLEAF5"
+                    placeholder="STORY10, WELCOME15, MOONLEAF5"
                     className="flex-1 rounded-full border border-[#2B2A6B]/15 bg-[#FFFDF8] px-4 py-2 text-sm font-bold uppercase"
                   />
                   <button
                     type="submit"
                     className="clay-button-indigo rounded-full px-5 py-2 text-xs font-extrabold"
                   >
-                    Apply
+                    {t.cart.apply}
                   </button>
                 </div>
                 {couponMessage && (
@@ -285,10 +340,10 @@ export default function CartPage() {
             {/* Summary & Parent Checkout */}
             <aside className="lg:col-span-5">
               <div className="clay-card rounded-[2rem] p-6 sm:p-7">
-                <h2 className="font-display text-2xl font-extrabold">Order Summary</h2>
+                <h2 className="font-display text-2xl font-extrabold">{t.cart.summaryTitle}</h2>
                 <dl className="mt-4 space-y-2.5 text-sm font-bold">
                   <div className="flex justify-between">
-                    <dt className="text-[#2B2A6B]/75">Subtotal</dt>
+                    <dt className="text-[#2B2A6B]/75">{t.cart.subtotal}</dt>
                     <dd>{formatUsd(totals.subtotalUsd)}</dd>
                   </div>
                   {totals.discountUsd > 0 && (
@@ -298,18 +353,59 @@ export default function CartPage() {
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <dt className="text-[#2B2A6B]/75">Estimated tax (8% on courses)</dt>
+                    <dt className="text-[#2B2A6B]/75">{t.cart.tax}</dt>
                     <dd>{formatUsd(totals.taxUsd)}</dd>
                   </div>
                   <div className="flex justify-between border-t border-[#2B2A6B]/12 pt-3 text-lg font-extrabold">
-                    <dt>Total Payable</dt>
+                    <dt>{t.cart.total}</dt>
                     <dd>{formatUsd(totals.totalUsd)}</dd>
                   </div>
                 </dl>
 
-                <div className="mt-6 space-y-3 border-t border-[#2B2A6B]/10 pt-5">
+                {/* Payment Method Picker: Stripe vs Razorpay */}
+                <div className="mt-5 border-t border-[#2B2A6B]/10 pt-4">
                   <p className="text-xs font-extrabold uppercase tracking-wider text-[#2B2A6B]/65">
-                    Parent Billing Details
+                    {t.cart.paymentMethod}
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("stripe")}
+                      aria-pressed={paymentMethod === "stripe"}
+                      className={`rounded-2xl border p-3 text-left transition ${
+                        paymentMethod === "stripe"
+                          ? "border-[#2B2A6B] bg-[#2B2A6B] text-[#FFF9EF]"
+                          : "border-[#2B2A6B]/15 bg-[#FFFDF8] text-[#2B2A6B]"
+                      }`}
+                    >
+                      <CreditCard className="h-4 w-4 text-[#FFC857]" aria-hidden="true" />
+                      <span className="mt-1.5 block text-xs font-extrabold">
+                        {t.cart.stripeLabel}
+                      </span>
+                      <span className="block text-[10px] opacity-75">{t.cart.stripeHint}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("razorpay")}
+                      aria-pressed={paymentMethod === "razorpay"}
+                      className={`rounded-2xl border p-3 text-left transition ${
+                        paymentMethod === "razorpay"
+                          ? "border-[#2B2A6B] bg-[#2B2A6B] text-[#FFF9EF]"
+                          : "border-[#2B2A6B]/15 bg-[#FFFDF8] text-[#2B2A6B]"
+                      }`}
+                    >
+                      <Lock className="h-4 w-4 text-[#6EC6FF]" aria-hidden="true" />
+                      <span className="mt-1.5 block text-xs font-extrabold">
+                        {t.cart.razorpayLabel}
+                      </span>
+                      <span className="block text-[10px] opacity-75">{t.cart.razorpayHint}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-5 space-y-3 border-t border-[#2B2A6B]/10 pt-4">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#2B2A6B]/65">
+                    {t.cart.billingHeading}
                   </p>
                   <input
                     required
@@ -355,13 +451,15 @@ export default function CartPage() {
                 >
                   <Lock className="h-4 w-4" aria-hidden="true" />
                   {checkingOut
-                    ? "Verifying Order..."
-                    : `Pay ${formatUsd(totals.totalUsd)} with Razorpay`}
+                    ? t.cart.verifying
+                    : `Pay ${formatUsd(totals.totalUsd)} ${
+                        paymentMethod === "stripe" ? t.cart.payWithStripe : t.cart.payWithRazorpay
+                      }`}
                 </button>
 
                 <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-bold text-[#2B2A6B]/60">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#FF7A6B]" aria-hidden="true" />
-                  Server-verified HMAC-SHA256 · Sandbox preview if keys unset
+                  {t.cart.serverVerified}
                 </p>
               </div>
             </aside>

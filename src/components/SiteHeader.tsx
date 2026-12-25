@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
 import {
+  Globe,
   Heart,
   Layers,
   Lock,
@@ -16,6 +17,7 @@ import {
 import { useApp } from "@/components/AppProvider";
 import { MoonleafCrest } from "@/components/MoonleafCrest";
 import { playSoftChime } from "@/lib/audio";
+import { UI_COPY } from "@/lib/i18n";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -27,28 +29,33 @@ export function SiteHeader() {
     setReducedMotion,
     soundEnabled,
     setSoundEnabled,
+    locale,
+    setLocale,
     wishlist,
     cart,
     parent,
     banner,
   } = useApp();
 
+  const t = UI_COPY[locale];
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const canRender3D = use3D && webglReady;
 
   const navLinks = [
-    { href: "/shop", label: "Shop" },
-    { href: "/library", label: "My Library" },
-    { href: "/child", label: "Child Mode" },
-    { href: "/parental-consent", label: "Safety" },
+    { href: "/shop", label: t.nav.shop },
+    { href: "/library", label: t.nav.library },
+    { href: "/child", label: t.nav.childMode },
+    { href: "/parental-consent", label: t.nav.safety },
   ];
+
+  const announcementText = locale === "fr" ? t.announcement : banner.announcement;
 
   return (
     <div className="sticky top-0 z-50">
-      {banner.active && banner.announcement && pathname === "/" && (
+      {banner.active && announcementText && pathname === "/" && (
         <div className="bg-[#2B2A6B] px-4 py-1.5 text-center text-xs font-bold text-[#FFF9EF]">
           <Sparkles className="mr-1.5 inline h-3.5 w-3.5 text-[#FFC857]" aria-hidden="true" />
-          {banner.announcement}
+          {announcementText}
         </div>
       )}
       <header className="border-b border-[#2B2A6B]/10 bg-[#FFF9EF]/92 backdrop-blur-md">
@@ -63,7 +70,7 @@ export function SiteHeader() {
                 Moonleaf
               </span>
               <span className="hidden text-[11px] font-bold tracking-wide text-[#2B2A6B]/65 sm:block">
-                Ages 4–12 · Parent-Safe
+                {t.brandSub}
               </span>
             </div>
           </Link>
@@ -86,6 +93,18 @@ export function SiteHeader() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* EN / FR Language Switcher */}
+            <button
+              type="button"
+              onClick={() => setLocale(locale === "en" ? "fr" : "en")}
+              aria-label={`Switch language (current: ${locale.toUpperCase()})`}
+              title="Switch English / Français"
+              className="clay-button-cream flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-extrabold"
+            >
+              <Globe className="h-3.5 w-3.5 text-[#FF7A6B]" aria-hidden="true" />
+              <span>{locale === "en" ? "EN" : "FR"}</span>
+            </button>
+
             {/* 3D / 2D Toggle */}
             <button
               type="button"
@@ -96,7 +115,7 @@ export function SiteHeader() {
               className="clay-button-cream flex h-9 items-center gap-1.5 rounded-full px-2.5 text-xs font-extrabold disabled:opacity-60 sm:px-3"
             >
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">{canRender3D ? "3D On" : "2D Mode"}</span>
+              <span className="hidden lg:inline">{canRender3D ? t.nav.mode3D : t.nav.mode2D}</span>
             </button>
 
             {/* Reduced Motion */}
@@ -173,20 +192,20 @@ export function SiteHeader() {
               className="clay-button-indigo hidden h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold sm:flex"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              {parent ? "Account" : "Parents"}
+              {parent ? t.nav.account : t.nav.parents}
             </Link>
           </div>
         </nav>
 
         {/* Compact mobile link strip */}
-        <div className="flex items-center justify-center gap-5 border-t border-[#2B2A6B]/6 px-4 py-1.5 text-xs font-extrabold text-[#2B2A6B]/80 md:hidden">
+        <div className="flex items-center justify-center gap-4 border-t border-[#2B2A6B]/6 px-4 py-1.5 text-xs font-extrabold text-[#2B2A6B]/80 md:hidden">
           {navLinks.map((link) => (
             <Link key={link.href} href={link.href} className="hover:text-[#FF7A6B]">
               {link.label}
             </Link>
           ))}
           <Link href={parent ? "/account" : "/auth"} className="hover:text-[#FF7A6B]">
-            {parent ? "Account" : "Sign In"}
+            {parent ? t.nav.account : t.nav.parents}
           </Link>
         </div>
       </header>

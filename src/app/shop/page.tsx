@@ -7,9 +7,11 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useApp } from "@/components/AppProvider";
 import { formatUsd } from "@/lib/pricing";
+import { UI_COPY } from "@/lib/i18n";
 
 export default function ShopPage() {
-  const { products, wishlist, toggleWishlist, addToCart } = useApp();
+  const { locale, products, wishlist, toggleWishlist, addToCart } = useApp();
+  const t = UI_COPY[locale];
 
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "book" | "course">("all");
@@ -76,11 +78,10 @@ export default function ShopPage() {
       <main className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
         <div className="max-w-2xl">
           <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-            Storybook Shop
+            {t.shop.title}
           </h1>
           <p className="mt-2.5 text-base font-semibold text-[#2B2A6B]/80">
-            Browse illustrated books and calm video courses for ages 4–12. All prices in USD ($),
-            purchased safely by parents.
+            {t.shop.subtitle}
           </p>
         </div>
 
@@ -99,24 +100,24 @@ export default function ShopPage() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search stories, courses, authors..."
+                placeholder={t.shop.searchPlaceholder}
                 className="w-full rounded-full border border-[#2B2A6B]/15 bg-[#FFFDF8] py-2.5 pl-11 pr-4 text-sm font-semibold text-[#2B2A6B] placeholder:text-[#2B2A6B]/45 focus:border-[#FFC857] focus:outline-none"
               />
             </div>
 
             <div className="flex flex-wrap gap-2 md:col-span-7 md:justify-end">
-              {(["all", "book", "course"] as const).map((t) => (
+              {(["all", "book", "course"] as const).map((kind) => (
                 <button
-                  key={t}
+                  key={kind}
                   type="button"
-                  onClick={() => setTypeFilter(t)}
+                  onClick={() => setTypeFilter(kind)}
                   className={`rounded-full px-4 py-2 text-xs font-extrabold transition ${
-                    typeFilter === t
+                    typeFilter === kind
                       ? "bg-[#2B2A6B] text-[#FFF9EF]"
                       : "bg-[#F4EBDD] text-[#2B2A6B] hover:bg-[#FFC857]/60"
                   }`}
                 >
-                  {t === "all" ? "All" : t === "book" ? "Books" : "Courses"}
+                  {kind === "all" ? t.shop.all : kind === "book" ? t.shop.books : t.shop.courses}
                 </button>
               ))}
               {(["all", "4–6", "7–9", "10–12"] as const).map((age) => (
@@ -130,7 +131,7 @@ export default function ShopPage() {
                       : "bg-[#FFF0EC] text-[#2B2A6B] hover:bg-[#FFD0C9]"
                   }`}
                 >
-                  {age === "all" ? "All Ages" : `Ages ${age}`}
+                  {age === "all" ? t.shop.allAges : `${age}`}
                 </button>
               ))}
             </div>
@@ -190,13 +191,13 @@ export default function ShopPage() {
         </section>
 
         <div className="mt-6 flex items-center justify-between text-xs font-bold text-[#2B2A6B]/70">
-          <span>Showing {filtered.length} items</span>
+          <span>{t.shop.showing} {filtered.length} {t.shop.items}</span>
           <button
             type="button"
             onClick={resetFilters}
             className="underline underline-offset-2 hover:text-[#FF7A6B]"
           >
-            Clear filters
+            {t.shop.clearFilters}
           </button>
         </div>
 
@@ -287,7 +288,7 @@ export default function ShopPage() {
                           href={`/product/${item.id}`}
                           className="clay-button-cream rounded-full px-3.5 py-2 text-xs font-extrabold"
                         >
-                          Preview
+                          {t.shop.preview}
                         </Link>
                         <button
                           type="button"
@@ -295,7 +296,7 @@ export default function ShopPage() {
                           className="clay-button-gold inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-xs font-extrabold"
                         >
                           <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                          Add
+                          {t.shop.add}
                         </button>
                       </div>
                     </div>

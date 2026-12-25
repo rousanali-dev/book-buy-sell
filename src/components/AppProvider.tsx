@@ -11,6 +11,7 @@ import {
 } from "@/lib/catalog";
 import { DEFAULT_COUPONS, type CouponRule } from "@/lib/pricing";
 import { canUseWebGL } from "@/components/scene/WebGLBoundary";
+import type { Locale } from "@/lib/i18n";
 
 export interface CartEntry {
   productId: string;
@@ -43,6 +44,8 @@ interface AppContextValue {
   setReducedMotion: (v: boolean) => void;
   soundEnabled: boolean;
   setSoundEnabled: (v: boolean) => void;
+  locale: Locale;
+  setLocale: (loc: Locale) => void;
 
   // Parent Auth & Child Mode
   parent: ParentAccount | null;
@@ -111,6 +114,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [use3D, setUse3D] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [locale, setLocale] = useState<Locale>("en");
 
   const [parent, setParent] = useState<ParentAccount | null>(null);
   const [childModeActive, setChildModeActive] = useState(false);
@@ -158,6 +162,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        if (parsed.locale === "fr" || parsed.locale === "en") setLocale(parsed.locale);
         if (Array.isArray(parsed.wishlist)) setWishlist(parsed.wishlist);
         if (Array.isArray(parsed.cart)) setCart(parsed.cart);
         if (Array.isArray(parsed.unlockedProductIds)) setUnlockedProductIds(parsed.unlockedProductIds);
@@ -179,11 +184,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  useEffect(() => {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          locale,
           wishlist,
           cart,
           unlockedProductIds,
@@ -202,6 +212,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [
     hydrated,
+    locale,
     wishlist,
     cart,
     unlockedProductIds,
@@ -383,6 +394,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setReducedMotion,
         soundEnabled,
         setSoundEnabled,
+        locale,
+        setLocale,
         parent,
         signInParent,
         signOutParent,
