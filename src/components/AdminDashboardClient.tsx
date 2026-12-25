@@ -71,7 +71,7 @@ export function AdminDashboardClient({
   ]);
 
   const totalRevenue = useMemo(
-    () => orders.reduce((sum, o) => sum + o.totalUsd, 0),
+    () => orders.reduce((sum, o) => sum + (Number(o.totalUsd) || 0), 0),
     [orders],
   );
   const pendingReviews = reviews.filter((r) => !r.approved);
@@ -80,16 +80,17 @@ export function AdminDashboardClient({
   const families = useMemo(() => {
     const map = new Map<string, { name: string; email: string; ordersCount: number; spentUsd: number }>();
     orders.forEach((o) => {
+      const orderTotal = Number(o.totalUsd) || 0;
       const existing = map.get(o.parentEmail);
       if (existing) {
         existing.ordersCount += 1;
-        existing.spentUsd += o.totalUsd;
+        existing.spentUsd += orderTotal;
       } else {
         map.set(o.parentEmail, {
           name: o.parentName,
           email: o.parentEmail,
           ordersCount: 1,
-          spentUsd: o.totalUsd,
+          spentUsd: orderTotal,
         });
       }
     });

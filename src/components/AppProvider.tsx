@@ -96,7 +96,7 @@ interface AppContextValue {
   showToast: (msg: string) => void;
 }
 
-const STORAGE_KEY = "moonleaf_state_v1";
+const STORAGE_KEY = "moonleaf_state_v2";
 
 const DEFAULT_BANNER: HomepageBannerConfig = {
   announcement: "Holiday Reading Gift: Use code STORY10 for 10% off your family order.",
